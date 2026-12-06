@@ -32,6 +32,11 @@
         </div>
 
         <div class="p-8">
+            <!-- Mensaje de tarjeta equivocada -->
+            <div th:if="${param.equivocada}" class="mb-4 p-3 bg-amber-50 border-l-4 border-amber-500 text-amber-800 text-xs rounded">
+                <i class="fa-solid fa-triangle-exclamation"></i> Te encuentras en la tarjeta de inicio de sesión equivocada. Usa la tarjeta correspondiente a tu especialidad.
+            </div>
+
             <!-- Mensaje de error -->
             <div th:if="${param.error}" class="mb-4 p-3 bg-rose-50 border-l-4 border-rose-500 text-rose-700 text-xs rounded">
                 <i class="fa-solid fa-triangle-exclamation"></i> Usuario o contraseña incorrectos.

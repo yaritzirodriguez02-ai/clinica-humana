@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -125,9 +126,51 @@ public class SecurityConfig {
             .formLogin(login -> login
                 .loginPage("/login")
                 .successHandler((request, response, authentication) -> {
-                    boolean isAdmin = authentication.getAuthorities().stream()
-                            .anyMatch(a -> a.getAuthority().replace("ROLE_", "").equalsIgnoreCase("ADMIN"));
-                    
+                    // Verifica que el usuario corresponda al panel desde el que intenta entrar.
+                    // Así, un médico de otra especialidad no puede iniciar sesión en la tarjeta equivocada.
+                    String panel = request.getParameter("panel");
+                    java.util.Set<String> roles = authentication.getAuthorities().stream()
+                            .map(a -> a.getAuthority().replace("ROLE_", "").toUpperCase())
+                            .collect(java.util.stream.Collectors.toSet());
+                    boolean isPediatra = roles.contains("PEDIATRA");
+                    boolean isOdontologia = roles.contains("ODONTOLOGIA");
+                    boolean isRecepcion = roles.contains("RECEPCIONISTA");
+                    boolean isAdmin = roles.contains("ADMIN");
+
+                    boolean permitido;
+                    if ("PEDIATRIA".equalsIgnoreCase(panel)) {
+                        permitido = isPediatra;
+                    } else if ("ODONTOLOGIA".equalsIgnoreCase(panel)) {
+                        permitido = isOdontologia || isRecepcion;
+                    } else if ("ADMIN".equalsIgnoreCase(panel)) {
+                        permitido = isAdmin;
+                    } else if ("RECEPCION".equalsIgnoreCase(panel)) {
+                        permitido = isRecepcion;
+                    } else {
+                        permitido = true;
+                    }
+
+                    if (!permitido) {
+                        // Cierra la sesión recién creada y vuelve a la tarjeta correcta con aviso
+                        SecurityContextHolder.clearContext();
+                        jakarta.servlet.http.HttpSession sesion = request.getSession(false);
+                        if (sesion != null) {
+                            sesion.invalidate();
+                        }
+                        String destino;
+                        if ("ODONTOLOGIA".equalsIgnoreCase(panel)) {
+                            destino = "/entrar/ODONTOLOGIA";
+                        } else if ("PEDIATRIA".equalsIgnoreCase(panel)) {
+                            destino = "/entrar/PEDIATRIA";
+                        } else if ("ADMIN".equalsIgnoreCase(panel)) {
+                            destino = "/entrar/admin";
+                        } else {
+                            destino = "/entrar/recepcion";
+                        }
+                        response.sendRedirect(destino + "?equivocada=1");
+                        return;
+                    }
+
                     if (isAdmin) {
                         response.sendRedirect("/admin/dashboard");
                     } else {
