@@ -29,7 +29,7 @@ public class AuthController {
      * para que Spring no pierda el segmento {panel} tras la redirección del
      * filtro de bienvenida (/) y el login se pinte con el color de esa especialidad.
      */
-    @GetMapping("/entrar/ODONTOLOGIA")
+    @GetMapping({"/entrar/odontologia", "/entrar/ODONTOLOGIA"})
     public String entrarOdontologia(Principal principal, Model model) {
         if (principal != null) {
             return "redirect:/citas";
