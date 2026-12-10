@@ -185,6 +185,8 @@ public class SecurityConfig {
                         destino = "/entrar/ODONTOLOGIA";
                     } else if ("PEDIATRIA".equalsIgnoreCase(panel)) {
                         destino = "/entrar/PEDIATRIA";
+                    } else if ("ADMIN".equalsIgnoreCase(panel)) {
+                        destino = "/entrar/admin";
                     } else if ("RECEPCION".equalsIgnoreCase(panel)) {
                         destino = "/entrar/recepcion";
                     } else {

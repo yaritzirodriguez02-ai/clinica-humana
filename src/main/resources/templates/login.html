@@ -219,9 +219,9 @@
             <div th:if="${area == 'PEDIATRIA'}" class="absolute inset-x-0 top-0 h-1.5 rounded-t-3xl bg-gradient-to-r from-red-400 via-yellow-300 via-green-300 via-blue-400 to-pink-400 opacity-90 z-10" style="background-size:200% 100%; animation: pedBand 4s linear infinite;"></div>
 
             <div class="relative z-10 p-6 text-center text-white">
-                <span th:if="${area == 'PEDIATRIA' or area == 'ODONTOLOGIA'}"
+                <span th:if="${area == 'PEDIATRIA' or area == 'ODONTOLOGIA' or area == 'ADMIN'}"
                       class="inline-block text-[10px] font-bold uppercase tracking-[0.18em] bg-white/20 border border-white/25 rounded-full px-3 py-1 mb-3"
-                      th:text="${area == 'PEDIATRIA' ? 'Panel de Pediatría' : 'Panel de Odontología'}">Panel</span>
+                      th:text="${area == 'PEDIATRIA' ? 'Panel de Pediatría' : (area == 'ODONTOLOGIA' ? 'Panel de Odontología' : 'Panel de Administración')}">Panel</span>
 
                 <div class="relative flex items-center justify-center mb-3">
                     <div th:if="${area == 'PEDIATRIA'}" class="ped-logo-wrap w-16 h-16 bg-white/10 rounded-full flex items-center justify-center">
@@ -230,7 +230,10 @@
                     <div th:if="${area == 'ODONTOLOGIA'}" class="odo-logo-wrap w-16 h-16 bg-white/10 rounded-full flex items-center justify-center ring-2 ring-cyan-300/40">
                         <i class="fa-solid fa-tooth text-3xl text-white/85"></i>
                     </div>
-                    <div th:if="${area != 'PEDIATRIA' and area != 'ODONTOLOGIA'}" class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center">
+                    <div th:if="${area == 'ADMIN'}" class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center ring-2 ring-purple-300/40">
+                        <i class="fa-solid fa-user-shield text-3xl text-white/85"></i>
+                    </div>
+                    <div th:if="${area != 'PEDIATRIA' and area != 'ODONTOLOGIA' and area != 'ADMIN'}" class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center">
                         <i class="fa-solid fa-hospital-user text-3xl text-white/85"></i>
                     </div>
                     <span th:if="${area == 'PEDIATRIA'}" class="ped-bear">🧸</span>
@@ -238,7 +241,7 @@
 
                 <h1 class="text-2xl font-bold tracking-tight">Clínica Humana</h1>
                 <p class="text-xs text-white/75 mt-1"
-                   th:text="${area == 'PEDIATRIA' ? 'Inicia sesión para entrar a Pediatría' : (area == 'ODONTOLOGIA' ? 'Inicia sesión para entrar a Odontología' : 'CISO - Pediatría y Odontología Integral')}">
+                   th:text="${area == 'PEDIATRIA' ? 'Inicia sesión para entrar a Pediatría' : (area == 'ODONTOLOGIA' ? 'Inicia sesión para entrar a Odontología' : (area == 'ADMIN' ? 'Inicia sesión para entrar a Administración' : 'CISO - Pediatría y Odontología Integral'))}">
                     CISO - Pediatría y Odontología Integral
                 </p>
             </div>

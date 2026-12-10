@@ -94,6 +94,16 @@ import java.util.Map;
         // 4. Odontólogas / CISO
         crearUsuarioSiNoExiste("gloria.gonzalez", NOMBRE_OFICIAL_DRA_GONZALEZ_HERRERA, "ODONTOLOGIA", CLAVE_DEMO);
         crearUsuarioSiNoExiste("sofia.castro", "Dra. Sofía Castro", "ODONTOLOGIA", CLAVE_DEMO);
+        // Corrige rol legado del administrador (ADMINISTRADOR -> ADMIN) si existía
+        if (usuarioRepository.existsByUsername("admin")) {
+            Usuario adm = usuarioRepository.findByUsername("admin").orElse(null);
+            if (adm != null && !"ADMIN".equals(adm.getRol())) {
+                adm.setRol("ADMIN");
+                usuarioRepository.save(adm);
+                log.warn("Rol de admin corregido de '{}' a 'ADMIN'", adm.getRol());
+            }
+        }
+
         // Si alguien tiene el rol incorrecto ODONTOPEDIATRA, corregirlo a ODONTOLOGIA
         if (usuarioRepository.existsByUsername("gloria.gonzalez")) {
             Usuario gl = usuarioRepository.findByUsername("gloria.gonzalez").orElse(null);
