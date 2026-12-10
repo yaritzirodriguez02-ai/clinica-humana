@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.security.Principal;
 
+import jakarta.servlet.http.HttpSession;
+
 @Controller
 public class AuthController {
 
@@ -30,37 +32,41 @@ public class AuthController {
      * filtro de bienvenida (/) y el login se pinte con el color de esa especialidad.
      */
     @GetMapping({"/entrar/odontologia", "/entrar/ODONTOLOGIA"})
-    public String entrarOdontologia(Principal principal, Model model) {
+    public String entrarOdontologia(Principal principal, Model model, HttpSession session) {
         if (principal != null) {
             return "redirect:/citas";
         }
+        session.setAttribute("_csrf", session.getAttribute("_csrf"));
         model.addAttribute("panel", "ODONTOLOGIA");
         return "login";
     }
 
     @GetMapping("/entrar/PEDIATRIA")
-    public String entrarPediatria(Principal principal, Model model) {
+    public String entrarPediatria(Principal principal, Model model, HttpSession session) {
         if (principal != null) {
             return "redirect:/citas";
         }
+        session.setAttribute("_csrf", session.getAttribute("_csrf"));
         model.addAttribute("panel", "PEDIATRIA");
         return "login";
     }
 
     @GetMapping("/entrar/recepcion")
-    public String entrarRecepcion(Principal principal, Model model) {
+    public String entrarRecepcion(Principal principal, Model model, HttpSession session) {
         if (principal != null) {
             return "redirect:/citas";
         }
+        session.setAttribute("_csrf", session.getAttribute("_csrf"));
         // Recepción usa el estilo neutro del sistema (no tiene color propio de área)
         return "login";
     }
 
     @GetMapping("/entrar/admin")
-    public String entrarAdmin(Principal principal, Model model) {
+    public String entrarAdmin(Principal principal, Model model, HttpSession session) {
         if (principal != null) {
             return "redirect:/admin/dashboard";
         }
+        session.setAttribute("_csrf", session.getAttribute("_csrf"));
         model.addAttribute("panel", "ADMIN");
         return "login";
     }
