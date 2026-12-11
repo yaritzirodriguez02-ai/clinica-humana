@@ -201,8 +201,10 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/")
                 .permitAll()
             )
-            // CSRF queda ACTIVO (protección por defecto de Spring Security); los formularios
-            // Thymeleaf con th:action envían el token _csrf automáticamente
+            // CSRF activo para el área autenticada. El portal público (/public/**) se exime
+            // porque es anónimo y sus endpoints JSON provocan rotación del token CSRF, lo que
+            // dejaba obsoleto el token del formulario y generaba 403 al enviar la cita.
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/public/**"))
             .headers(headers -> headers.frameOptions(frame -> frame.disable()));
 
         return http.build();
