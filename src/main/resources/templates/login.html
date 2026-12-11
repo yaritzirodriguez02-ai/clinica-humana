@@ -224,17 +224,9 @@
                       th:text="${area == 'PEDIATRIA' ? 'Panel de Pediatría' : (area == 'ODONTOLOGIA' ? 'Panel de Odontología' : 'Panel de Administración')}">Panel</span>
 
                 <div class="relative flex items-center justify-center mb-3">
-                    <div th:if="${area == 'PEDIATRIA'}" class="ped-logo-wrap w-16 h-16 bg-white/10 rounded-full flex items-center justify-center">
-                        <i class="fa-solid fa-baby text-3xl text-white/85"></i>
-                    </div>
-                    <div th:if="${area == 'ODONTOLOGIA'}" class="odo-logo-wrap w-16 h-16 bg-white/10 rounded-full flex items-center justify-center ring-2 ring-cyan-300/40">
-                        <i class="fa-solid fa-tooth text-3xl text-white/85"></i>
-                    </div>
-                    <div th:if="${area == 'ADMIN'}" class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center ring-2 ring-purple-300/40">
-                        <i class="fa-solid fa-user-shield text-3xl text-white/85"></i>
-                    </div>
-                    <div th:if="${area != 'PEDIATRIA' and area != 'ODONTOLOGIA' and area != 'ADMIN'}" class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center">
-                        <i class="fa-solid fa-hospital-user text-3xl text-white/85"></i>
+                    <div class="w-20 h-20 bg-white rounded-2xl shadow-lg shadow-black/30 flex items-center justify-center overflow-hidden ring-2 ring-white/20"
+                         th:classappend="${area == 'PEDIATRIA' ? 'ped-logo-wrap' : (area == 'ODONTOLOGIA' ? 'odo-logo-wrap' : '')}">
+                        <img src="/img/logo-h.jpg" alt="Clínica Humana" class="w-full h-full object-contain p-1.5">
                     </div>
                     <span th:if="${area == 'PEDIATRIA'}" class="ped-bear">🧸</span>
                 </div>

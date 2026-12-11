@@ -13,7 +13,7 @@
 <header class="cabecera">
     <div class="cabecera-interna">
         <div class="marca">
-            <div class="monograma">CH</div>
+            <img class="monograma" src="/img/logo-h.jpg" alt="Clínica Humana">
             <div>
                 <h1>Clínica Humana</h1>
                 <p>Pediatría &amp; Odontología · CISO</p>
@@ -35,7 +35,7 @@
             y podrá escribir directamente por WhatsApp. Sin cuentas ni contraseñas.
         </p>
         <div class="distintivos">
-            <span class="distintivo"><i class="fa-regular fa-clock"></i> 09:00 a 19:00 hrs</span>
+            <span class="distintivo"><i class="fa-regular fa-clock"></i> 07:00 a 21:00 hrs</span>
             <span class="distintivo"><i class="fa-solid fa-child-reaching"></i> Niñas, niños, jóvenes y adultos</span>
             <span class="distintivo"><i class="fa-solid fa-tooth"></i> Pediatría y Odontología</span>
         </div>
@@ -121,41 +121,44 @@
                 </div>
             </div>
 
-            <!-- PASO 2: DATOS DEL TUTOR O RESPONSABLE -->
+            <!-- PASO 2: DATOS DEL TUTOR (menores) / CONTACTO (adultos) -->
             <div class="paso">
                 <div class="paso-titulo">
                     <span class="paso-numero">2</span>
-                    <h4>Tutor o responsable del paciente</h4>
+                    <h4 id="tituloPaso2">Tutor o responsable del paciente</h4>
                 </div>
-                <p class="pista" style="margin:-6px 0 14px;">
-                    Si el paciente es adulto y acude por su cuenta, registre aquí sus propios datos de contacto.
+                <p class="pista" id="pistaPaso2" style="margin:-6px 0 14px;">
+                    Si el paciente es menor de 18 años, indique los datos del tutor o responsable.
+                    Si es adulto y acude por su cuenta, registre aquí sus propios datos de contacto.
                 </p>
                 <div class="rejilla">
-                    <div>
-                        <label class="etiqueta" for="nombreTutor">Nombre del tutor *</label>
-                        <input type="text" id="nombreTutor" name="nombreTutor" required maxlength="100" placeholder="Ej. Juan / María">
+                    <!-- Identidad del tutor: solo para menores de edad -->
+                    <div id="bloqueTutorIdentidad" style="display:contents;">
+                        <div>
+                            <label class="etiqueta" for="nombreTutor">Nombre del tutor *</label>
+                            <input type="text" id="nombreTutor" name="nombreTutor" maxlength="100" placeholder="Ej. Juan / María">
+                        </div>
+                        <div>
+                            <label class="etiqueta" for="apellidosTutor">Apellidos del tutor *</label>
+                            <input type="text" id="apellidosTutor" name="apellidosTutor" maxlength="100" placeholder="Apellidos completos">
+                        </div>
+                        <div>
+                            <label class="etiqueta" for="campoParentesco">Parentesco *</label>
+                            <select id="campoParentesco" name="parentesco">
+                                <option value="">— Seleccione —</option>
+                                <option value="Mamá">Mamá</option>
+                                <option value="Papá">Papá</option>
+                                <option value="Tutor Legal">Tutor legal</option>
+                                <option value="Abuelo/a">Abuelo/a</option>
+                            </select>
+                        </div>
                     </div>
                     <div>
-                        <label class="etiqueta" for="apellidosTutor">Apellidos del tutor *</label>
-                        <input type="text" id="apellidosTutor" name="apellidosTutor" required maxlength="100" placeholder="Apellidos completos">
-                    </div>
-                    <div>
-                        <label class="etiqueta" for="campoParentesco">Parentesco *</label>
-                        <select id="campoParentesco" name="parentesco" required>
-                            <option value="">— Seleccione —</option>
-                            <option value="Mamá">Mamá</option>
-                            <option value="Papá">Papá</option>
-                            <option value="Tutor Legal">Tutor legal</option>
-                            <option value="Abuelo/a">Abuelo/a</option>
-                            <option value="Paciente adulto">Paciente adulto (por su cuenta)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="etiqueta" for="campoTelefono">Teléfono móvil (10 dígitos) *</label>
+                        <label class="etiqueta" id="etiquetaTelefono" for="campoTelefono">Teléfono móvil (10 dígitos) *</label>
                         <input type="tel" id="campoTelefono" name="telefonoTutor" required maxlength="10" placeholder="7471234567" class="mono">
                     </div>
                     <div class="ancho">
-                        <label class="etiqueta" for="campoEmail">Correo electrónico *</label>
+                        <label class="etiqueta" id="etiquetaEmail" for="campoEmail">Correo electrónico *</label>
                         <input type="email" id="campoEmail" name="emailTutor" required maxlength="100" placeholder="correo@ejemplo.com">
                         <span class="pista">Se usará para las confirmaciones de la cita.</span>
                     </div>
@@ -239,6 +242,10 @@
                         <label class="etiqueta" for="campoHora">Horario de consulta *</label>
                         <select id="campoHora" name="horaCita" required class="mono">
                             <option value="">— Seleccione horario —</option>
+                            <option value="07:00">07:00 hrs</option>
+                            <option value="07:30">07:30 hrs</option>
+                            <option value="08:00">08:00 hrs</option>
+                            <option value="08:30">08:30 hrs</option>
                             <option value="09:00">09:00 hrs</option>
                             <option value="09:30">09:30 hrs</option>
                             <option value="10:00">10:00 hrs</option>
@@ -250,6 +257,9 @@
                             <option value="13:00">13:00 hrs</option>
                             <option value="13:30">13:30 hrs</option>
                             <option value="14:00">14:00 hrs</option>
+                            <option value="14:30">14:30 hrs</option>
+                            <option value="15:00">15:00 hrs</option>
+                            <option value="15:30">15:30 hrs</option>
                             <option value="16:00">16:00 hrs</option>
                             <option value="16:30">16:30 hrs</option>
                             <option value="17:00">17:00 hrs</option>
@@ -257,8 +267,15 @@
                             <option value="18:00">18:00 hrs</option>
                             <option value="18:30">18:30 hrs</option>
                             <option value="19:00">19:00 hrs</option>
+                            <option value="19:30">19:30 hrs</option>
+                            <option value="20:00">20:00 hrs</option>
+                            <option value="20:30">20:30 hrs</option>
+                            <option value="21:00">21:00 hrs</option>
                         </select>
-                        <span class="pista">Atención de 09:00 a 19:00 hrs. Los horarios ocupados se bloquean automáticamente.</span>
+                        <span class="pista">Atención de 07:00 a 21:00 hrs. Los horarios ocupados se bloquean automáticamente.</span>
+                        <p id="avisoDomingo" class="error-campo oculto" style="margin-top:6px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Los domingos y días festivos la clínica descansa. Si necesita atención esos días, comuníquese por teléfono para consultar disponibilidad con las especialistas.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -345,6 +362,61 @@
             this.value = this.value.toUpperCase();
         });
 
+        // Edad del paciente: si es mayor de edad (>=18) se ocultan los datos de tutor
+        // y se piden únicamente los datos de contacto del propio paciente.
+        const campoNacimiento = document.getElementById("campoNacimiento");
+        const bloqueTutorIdentidad = document.getElementById("bloqueTutorIdentidad");
+        const tituloPaso2 = document.getElementById("tituloPaso2");
+        const pistaPaso2 = document.getElementById("pistaPaso2");
+        const etiquetaTelefono = document.getElementById("etiquetaTelefono");
+        const etiquetaEmail = document.getElementById("etiquetaEmail");
+        const nombreTutor = document.getElementById("nombreTutor");
+        const apellidosTutor = document.getElementById("apellidosTutor");
+        const campoParentesco = document.getElementById("campoParentesco");
+        const nombrePaciente = document.getElementById("nombrePaciente");
+        const apellidosPaciente = document.getElementById("apellidosPaciente");
+
+        function calcularEdad(fechaStr) {
+            if (!fechaStr) return null;
+            const nac = new Date(fechaStr + "T00:00:00");
+            if (isNaN(nac.getTime())) return null;
+            const hoy = new Date();
+            let edad = hoy.getFullYear() - nac.getFullYear();
+            const m = hoy.getMonth() - nac.getMonth();
+            if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+            return edad;
+        }
+
+        function actualizarTutorPorEdad() {
+            const edad = calcularEdad(campoNacimiento.value);
+            const esAdulto = edad !== null && edad >= 18;
+            if (esAdulto) {
+                bloqueTutorIdentidad.style.display = "none";
+                nombreTutor.required = false;
+                apellidosTutor.required = false;
+                campoParentesco.required = false;
+                nombreTutor.value = "";
+                apellidosTutor.value = "";
+                campoParentesco.value = "";
+                tituloPaso2.textContent = "Datos de contacto";
+                pistaPaso2.textContent = "Como el paciente es mayor de edad, registre aquí sus propios datos de contacto.";
+                etiquetaTelefono.textContent = "Tu teléfono móvil (10 dígitos) *";
+                etiquetaEmail.textContent = "Tu correo electrónico *";
+            } else {
+                bloqueTutorIdentidad.style.display = "contents";
+                nombreTutor.required = true;
+                apellidosTutor.required = true;
+                campoParentesco.required = true;
+                tituloPaso2.textContent = "Tutor o responsable del paciente";
+                pistaPaso2.textContent = "Si el paciente es menor de 18 años, indique los datos del tutor o responsable.";
+                etiquetaTelefono.textContent = "Teléfono móvil (10 dígitos) *";
+                etiquetaEmail.textContent = "Correo electrónico *";
+            }
+        }
+        campoNacimiento.addEventListener("change", actualizarTutorPorEdad);
+        campoNacimiento.addEventListener("input", actualizarTutorPorEdad);
+        actualizarTutorPorEdad();
+
         // Bloqueo de fechas pasadas
         const campoFecha = document.getElementById("campoFecha");
         const hoy = new Date();
@@ -352,6 +424,18 @@
         const mes = String(hoy.getMonth() + 1).padStart(2, '0');
         const dia = String(hoy.getDate()).padStart(2, '0');
         campoFecha.min = `${anio}-${mes}-${dia}`;
+
+        const avisoDomingo = document.getElementById("avisoDomingo");
+        const btnEnviar = document.querySelector('#formPortalCita button[type="submit"]');
+        function verificarDomingo() {
+            if (!campoFecha.value) { avisoDomingo.classList.add("oculto"); return; }
+            const f = new Date(campoFecha.value + "T00:00:00");
+            const esDomingo = f.getDay() === 0;
+            avisoDomingo.classList.toggle("oculto", !esDomingo);
+            if (btnEnviar) btnEnviar.disabled = esDomingo;
+        }
+        campoFecha.addEventListener("change", verificarDomingo);
+        verificarDomingo();
 
         const campoEspecialidad = document.getElementById("campoEspecialidad");
         const campoMedico = document.getElementById("campoMedico");
@@ -502,6 +586,16 @@
         const errorMotivo = document.getElementById("errorMotivoCliente");
 
         form.addEventListener("submit", function(e) {
+            // No se permite agendar en domingo (descanso)
+            if (campoFecha.value) {
+                const f = new Date(campoFecha.value + "T00:00:00");
+                if (f.getDay() === 0) {
+                    e.preventDefault();
+                    avisoDomingo.classList.remove("oculto");
+                    campoFecha.focus();
+                    return;
+                }
+            }
             // Un select deshabilitado no se envía: se valida aquí para no llegar al servidor con 400
             const errorMedico = document.getElementById("errorMedico");
             if (!campoMedico.value) {

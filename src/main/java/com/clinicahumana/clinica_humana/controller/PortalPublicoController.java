@@ -135,11 +135,11 @@ public class PortalPublicoController {
             @RequestParam("curp") String curp,
             @RequestParam("fechaNacimiento") String fechaNacimiento,
             @RequestParam("sexo") String sexo,
-            @RequestParam("nombreTutor") String nombreTutor,
-            @RequestParam("apellidosTutor") String apellidosTutor,
-            @RequestParam("parentesco") String parentesco,
-            @RequestParam("telefonoTutor") String telefonoTutor,
-            @RequestParam("emailTutor") String emailTutor,
+            @RequestParam(value = "nombreTutor", required = false) String nombreTutor,
+            @RequestParam(value = "apellidosTutor", required = false) String apellidosTutor,
+            @RequestParam(value = "parentesco", required = false) String parentesco,
+            @RequestParam(value = "telefonoTutor", required = false) String telefonoTutor,
+            @RequestParam(value = "emailTutor", required = false) String emailTutor,
             @RequestParam("especialidad") String especialidad,
             @RequestParam(value = "idMedico", required = false) Long idMedico,
             @RequestParam("fechaCita") String fechaCita,
@@ -177,24 +177,44 @@ public class PortalPublicoController {
             return error(redirectAttributes, "Debe indicar el sexo del paciente (M o F).");
         }
 
-        // ---------- Validaciones del tutor legal ----------
-        if (!PATRON_NOMBRES.matcher(nombreTutor.trim()).matches()) {
-            return error(redirectAttributes, "Nombre del tutor inválido: solo se permiten letras y espacios.");
+        // ---------- Determinar si el paciente es mayor de edad (>=18) ----------
+        boolean esAdulto = false;
+        if (fNacimiento != null) {
+            int edad = java.time.Period.between(fNacimiento, LocalDate.now()).getYears();
+            esAdulto = edad >= 18;
         }
-        if (!PATRON_NOMBRES.matcher(apellidosTutor.trim()).matches()) {
-            return error(redirectAttributes, "Apellidos del tutor inválidos: solo se permiten letras y espacios.");
-        }
-        String parentescoNorm = parentesco == null ? "" : parentesco.trim();
-        if (parentescoNorm.isEmpty() || parentescoNorm.length() > 50) {
-            return error(redirectAttributes, "Debe indicar el parentesco con el paciente.");
-        }
+
+        // ---------- Validaciones del tutor / contacto ----------
+        String parentescoNorm;
         String telefonoNorm = telefonoTutor == null ? "" : telefonoTutor.trim();
-        if (!PATRON_TELEFONO.matcher(telefonoNorm).matches()) {
-            return error(redirectAttributes, "El teléfono del tutor debe contener exactamente 10 dígitos numéricos.");
-        }
         String emailNorm = emailTutor == null ? "" : emailTutor.trim();
-        if (!PATRON_EMAIL.matcher(emailNorm).matches()) {
-            return error(redirectAttributes, "Debe proporcionar un correo electrónico válido.");
+        if (esAdulto) {
+            // Adulto: no se requieren datos de tutor; solo contacto del propio paciente
+            parentescoNorm = "Paciente adulto";
+            if (!PATRON_TELEFONO.matcher(telefonoNorm).matches()) {
+                return error(redirectAttributes, "Tu teléfono debe contener exactamente 10 dígitos numéricos.");
+            }
+            if (!PATRON_EMAIL.matcher(emailNorm).matches()) {
+                return error(redirectAttributes, "Debes proporcionar un correo electrónico válido.");
+            }
+        } else {
+            // Menor: tutor obligatorio
+            if (nombreTutor == null || !PATRON_NOMBRES.matcher(nombreTutor.trim()).matches()) {
+                return error(redirectAttributes, "Nombre del tutor inválido: solo se permiten letras y espacios.");
+            }
+            if (apellidosTutor == null || !PATRON_NOMBRES.matcher(apellidosTutor.trim()).matches()) {
+                return error(redirectAttributes, "Apellidos del tutor inválidos: solo se permiten letras y espacios.");
+            }
+            parentescoNorm = parentesco == null ? "" : parentesco.trim();
+            if (parentescoNorm.isEmpty() || parentescoNorm.length() > 50) {
+                return error(redirectAttributes, "Debe indicar el parentesco con el paciente.");
+            }
+            if (!PATRON_TELEFONO.matcher(telefonoNorm).matches()) {
+                return error(redirectAttributes, "El teléfono del tutor debe contener exactamente 10 dígitos numéricos.");
+            }
+            if (!PATRON_EMAIL.matcher(emailNorm).matches()) {
+                return error(redirectAttributes, "Debe proporcionar un correo electrónico válido.");
+            }
         }
 
         // Canales de aviso elegidos (al menos uno): confirmación y recordatorio de la cita
@@ -240,10 +260,15 @@ public class PortalPublicoController {
         } catch (DateTimeParseException e) {
             return error(redirectAttributes, "Horario de la cita inválido.");
         }
-        LocalTime apertura = LocalTime.of(9, 0);
-        LocalTime cierre = LocalTime.of(19, 0);
+        LocalTime apertura = LocalTime.of(7, 0);
+        LocalTime cierre = LocalTime.of(21, 0);
         if (hCita.isBefore(apertura) || hCita.isAfter(cierre)) {
-            return error(redirectAttributes, "Horario no permitido: la atención clínica es de 09:00 a 19:00 hrs.");
+            return error(redirectAttributes, "Horario no permitido: la atención clínica es de 07:00 a 21:00 hrs.");
+        }
+
+        // Descanso los domingos (y días festivos se consultan por teléfono)
+        if (fCita.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+            return error(redirectAttributes, "Los domingos la clínica descansa. Si necesita atención ese día, comuníquese por teléfono para consultar disponibilidad con las especialistas.");
         }
 
         String motivoNorm = motivo == null ? "" : motivo.trim();
@@ -278,12 +303,15 @@ public class PortalPublicoController {
 
         try {
             // 1. Buscar o registrar Tutor dentro del área (los tutores no se comparten entre paneles)
+            String nombreTutorFinal = esAdulto ? nombrePaciente.trim() : nombreTutor.trim();
+            String apellidosTutorFinal = esAdulto ? apellidosPaciente.trim() : apellidosTutor.trim();
+
             Tutor tutor = tutorRepo.findByTelefonoAndArea(telefonoNorm, area).stream()
                     .findFirst()
                     .orElseGet(() -> {
                         Tutor nuevo = new Tutor();
-                        nuevo.setNombre(nombreTutor.trim());
-                        nuevo.setApellidos(apellidosTutor.trim());
+                        nuevo.setNombre(nombreTutorFinal);
+                        nuevo.setApellidos(apellidosTutorFinal);
                         nuevo.setParentesco(parentescoNorm);
                         nuevo.setTelefono(telefonoNorm);
                         nuevo.setEmail(emailNorm);
