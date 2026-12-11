@@ -57,7 +57,9 @@ public class AuthController {
             return "redirect:/citas";
         }
         session.setAttribute("_csrf", session.getAttribute("_csrf"));
-        // Recepción usa el estilo neutro del sistema (no tiene color propio de área)
+        // Recepción usa el estilo neutro del sistema, pero se identifica como RECEPCION
+        // para que el formulario envíe el panel correcto y solo entre el rol RECEPCIONISTA.
+        model.addAttribute("panel", "RECEPCION");
         return "login";
     }
 
