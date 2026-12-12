@@ -9,6 +9,7 @@ import com.clinicahumana.clinica_humana.model.InformeOdontologico;
 import com.clinicahumana.clinica_humana.model.Paciente;
 import com.clinicahumana.clinica_humana.model.Pago;
 import com.clinicahumana.clinica_humana.model.Receta;
+import com.clinicahumana.clinica_humana.model.NotificacionCita;
 import com.clinicahumana.clinica_humana.model.Tutor;
 import com.clinicahumana.clinica_humana.model.Usuario;
 import com.clinicahumana.clinica_humana.repository.CarnetCitasRepository;
@@ -17,6 +18,7 @@ import com.clinicahumana.clinica_humana.repository.ExpedienteOdontopediatricoRep
 import com.clinicahumana.clinica_humana.repository.ExpedientePediatricoRepository;
 import com.clinicahumana.clinica_humana.repository.FotoPacienteRepository;
 import com.clinicahumana.clinica_humana.repository.InformeOdontologicoRepository;
+import com.clinicahumana.clinica_humana.repository.NotificacionCitaRepository;
 import com.clinicahumana.clinica_humana.repository.PacienteRepository;
 import com.clinicahumana.clinica_humana.repository.PagoRepository;
 import com.clinicahumana.clinica_humana.repository.RecetaRepository;
@@ -139,6 +141,9 @@ public class DepuracionService {
 
     @Autowired
     private PacienteRepository pacienteRepo;
+
+    @Autowired
+    private NotificacionCitaRepository notificacionRepo;
 
     @Autowired
     private TutorRepository tutorRepo;
@@ -294,6 +299,12 @@ public class DepuracionService {
             informeRepo.flush();
         }
 
+        // 3.5. Notificaciones ligadas a las citas del área (FK a citas)
+        if (!idsCita.isEmpty()) {
+            notificacionRepo.deleteAll(notificacionRepo.findByCitaIdCitaIn(idsCita));
+            notificacionRepo.flush();
+        }
+
         // 4. Citas del área
         citaRepo.deleteAll(citas);
         citaRepo.flush();
@@ -346,6 +357,8 @@ public class DepuracionService {
         recetaRepo.flush();
         pagoRepo.findByCitaIdCita(idCita).ifPresent(pagoRepo::delete);
         pagoRepo.flush();
+        notificacionRepo.deleteAll(notificacionRepo.findByCitaIdCita(idCita));
+        notificacionRepo.flush();
         expOdontoRepo.findByCitaIdCita(idCita).ifPresent(expOdontoRepo::delete);
         expOdontoRepo.flush();
         expPedRepo.findByCitaIdCita(idCita).ifPresent(expPedRepo::delete);
@@ -453,7 +466,16 @@ public class DepuracionService {
         expOdontoRepo.flush();
         expPedRepo.deleteAll(expPedRepo.findByPacienteIdPacienteOrderByFechaAtencionDesc(id));
         expPedRepo.flush();
-        citaRepo.deleteAll(citaRepo.findByPacienteIdPaciente(id));
+        List<Cita> citasPaciente = citaRepo.findByPacienteIdPaciente(id);
+        if (!citasPaciente.isEmpty()) {
+            Set<Long> idsCitasPaciente = new LinkedHashSet<>();
+            for (Cita c : citasPaciente) {
+                idsCitasPaciente.add(c.getIdCita());
+            }
+            notificacionRepo.deleteAll(notificacionRepo.findByCitaIdCitaIn(idsCitasPaciente));
+            notificacionRepo.flush();
+        }
+        citaRepo.deleteAll(citasPaciente);
         citaRepo.flush();
         carnetRepo.deleteAll(carnetRepo.findByPacienteIdPaciente(id));
         carnetRepo.flush();
