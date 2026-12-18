@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${esAdmin ? 'Expediente Completo del Paciente' : (esPediatra ? 'Expediente Pediátrico del Paciente' : 'Expediente Odontopediátrico del Paciente')}">Expediente Clínico del Paciente</title>
+    <title th:text="${esAdmin ? 'Expediente Completo del Paciente' : (esPediatra ? 'Expediente Pediátrico del Paciente' : 'Expediente Odontológico del Paciente')}">Expediente Clínico del Paciente</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
@@ -28,7 +28,7 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
             <h2 class="text-2xl font-bold text-slate-900"
-                th:text="${esAdmin ? 'Expediente Clínico Completo' : (esPediatra ? 'Expediente Pediátrico' : 'Expediente Odontopediátrico')}"></h2>
+                th:text="${esAdmin ? 'Expediente Clínico Completo' : (esPediatra ? 'Expediente Pediátrico' : 'Expediente Odontológico')}"></h2>
             <p class="text-sm text-slate-500"
                th:text="${esAdmin ? 'Historial completo de todas las atenciones previas.' : (esPediatra ? 'Historial de atenciones pediátricas.' : 'Historial de atenciones odontopediátricas.')}"></p>
         </div>
