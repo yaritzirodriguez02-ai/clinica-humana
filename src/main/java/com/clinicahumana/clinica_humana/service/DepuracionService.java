@@ -151,6 +151,9 @@ public class DepuracionService {
     @Autowired
     private FotoPacienteRepository fotoPacienteRepo;
 
+    @Autowired
+    private BitacoraService bitacoraService;
+
     // ===================== CONSULTA =====================
 
     @Transactional(readOnly = true)
@@ -333,6 +336,10 @@ public class DepuracionService {
         pacienteRepo.flush();
         int tutoresEliminados = limpiarTutores(idsTutores);
 
+        bitacoraService.registrar("BORRADO_AREA",
+                "Vaciado del área " + area.getEtiqueta() + ": " + citas.size() + " citas, "
+                        + consultas.size() + " consultas, " + pagos.size() + " pagos y "
+                        + exclusivos.size() + " pacientes eliminados");
         return new ResultadoDepuracion(exclusivos.size(), citas.size(), consultas.size(),
                 recetas.size(), pagos.size(), informes.size(), carnets.size(), tutoresEliminados);
     }
@@ -364,6 +371,8 @@ public class DepuracionService {
         expPedRepo.findByCitaIdCita(idCita).ifPresent(expPedRepo::delete);
         expPedRepo.flush();
 
+        bitacoraService.registrar("BORRADO_CITA", "Cita #" + idCita + " eliminada del área " + area.getEtiqueta(),
+                "cita", String.valueOf(idCita));
         citaRepo.delete(cita);
         citaRepo.flush();
     }
@@ -449,6 +458,10 @@ public class DepuracionService {
         }
 
         eliminarTodoDePaciente(paciente);
+        bitacoraService.registrar("BORRADO_PACIENTE",
+                "Paciente " + paciente.getNombre() + " " + paciente.getApellidos()
+                        + " (ID " + idPaciente + ") eliminado con todo su historial del área " + area.getEtiqueta(),
+                "paciente", String.valueOf(idPaciente));
     }
 
     // ===================== APOYO =====================

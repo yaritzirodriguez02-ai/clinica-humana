@@ -98,6 +98,39 @@
             </div>
         </div>
 
+        <!-- Acciones de Auditoría, Reportes y Respaldo -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-indigo-600"></i> Bitácora
+                </h4>
+                <p class="text-xs text-slate-500 mb-4 leading-relaxed">Consulta quién hizo qué y cuándo: inicios de sesión, citas, pagos, cambios de usuarios y borrados, con filtros por fecha y usuario.</p>
+                <a th:href="@{/admin/bitacora}" class="inline-block px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">
+                    Ver Bitácora
+                </a>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column text-sky-600"></i> Reportes
+                </h4>
+                <p class="text-xs text-slate-500 mb-4 leading-relaxed">Citas por estado, consultas atendidas, ingresos y diagnósticos más frecuentes, con filtros por fechas y doctora. Imprimible o guardable en PDF.</p>
+                <a th:href="@{/admin/reportes}" class="inline-block px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold transition">
+                    Ver Reportes
+                </a>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-emerald-600"></i> Respaldo
+                </h4>
+                <p class="text-xs text-slate-500 mb-4 leading-relaxed">Descarga una copia completa de la base de datos en un archivo .sql e incluye las instrucciones para restaurarla manualmente por phpMyAdmin.</p>
+                <a th:href="@{/admin/respaldo}" class="inline-block px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition">
+                    Ir a Respaldo
+                </a>
+            </div>
+        </div>
+
         <!-- Auditoría de Agenda: Citas de Hoy y Próximas Citas -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 

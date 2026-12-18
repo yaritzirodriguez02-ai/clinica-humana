@@ -69,6 +69,18 @@ public class PacienteService {
             throw new IllegalArgumentException("No se pudo determinar el área clínica del paciente.");
         }
 
+        // Pediatría solo atiende pacientes de 0 a 15 años (regla exclusiva de ese panel)
+        if (paciente.getArea() == AreaClinica.PEDIATRIA) {
+            if (paciente.getFechaNacimiento() == null) {
+                throw new IllegalArgumentException("Pediatría atiende pacientes de 0 a 15 años: indique la fecha de nacimiento.");
+            }
+            java.time.LocalDate hoy = java.time.LocalDate.now();
+            if (paciente.getFechaNacimiento().isAfter(hoy)
+                    || java.time.Period.between(paciente.getFechaNacimiento(), hoy).getYears() > 15) {
+                throw new IllegalArgumentException("El panel de Pediatría solo acepta pacientes de 0 a 15 años.");
+            }
+        }
+
         // La CURP es única dentro de cada área: la misma persona puede estar en odontología y en pediatría
         if (paciente.getCurp() != null) {
             pacienteRepository.findByCurpAndArea(paciente.getCurp(), paciente.getArea()).ifPresent(existente -> {

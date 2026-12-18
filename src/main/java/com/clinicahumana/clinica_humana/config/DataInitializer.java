@@ -37,8 +37,16 @@ import java.util.Map;
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
 
-    /** Clave de las cuentas de demostración (coincide con la ayuda mostrada en login.html). */
-    private static final String CLAVE_DEMO = "123456";
+    /** Clave de las cuentas de demostración (cumple la regla: 8+ caracteres, letra, número y símbolo). */
+    private static final String CLAVE_DEMO = "Clinica@2026";
+
+    /** Nombre oficial de la pediatra. */
+    public static final String NOMBRE_OFICIAL_DRA_PILAR =
+            "Dra. Pilar Guadalupe Cortés Ríos";
+
+    /** Nombre oficial de la odontóloga. */
+    public static final String NOMBRE_OFICIAL_DRA_GLORIA =
+            "Dra. Gloria González Herrera";
 
     /**
      * Nombre oficial de la odontóloga / CISO que debe aparecer siempre
@@ -87,13 +95,22 @@ import java.util.Map;
         // 2. Recepción y caja (cobros y agenda de odontología)
         crearUsuarioSiNoExiste("recepcion", "Recepción y Caja", "RECEPCIONISTA", CLAVE_DEMO);
 
-        // 3. Médicas pediatras
-        crearUsuarioSiNoExiste("pilar.rios", "Dra. Pilar Ríos", "PEDIATRA", CLAVE_DEMO);
-        crearUsuarioSiNoExiste("laura.mendez", "Dra. Laura Méndez", "PEDIATRA", CLAVE_DEMO);
+        // 3. Pediatra titular (única doctora de Pediatría en el sistema)
+        crearUsuarioSiNoExiste("pilar.rios", NOMBRE_OFICIAL_DRA_PILAR, "PEDIATRA", CLAVE_DEMO);
 
-        // 4. Odontólogas / CISO
-        crearUsuarioSiNoExiste("gloria.gonzalez", NOMBRE_OFICIAL_DRA_GONZALEZ_HERRERA, "ODONTOLOGIA", CLAVE_DEMO);
-        crearUsuarioSiNoExiste("sofia.castro", "Dra. Sofía Castro", "ODONTOLOGIA", CLAVE_DEMO);
+        // 4. Odontóloga titular (única doctora de Odontología en el sistema)
+        crearUsuarioSiNoExiste("gloria.gonzalez", NOMBRE_OFICIAL_DRA_GLORIA, "ODONTOLOGIA", CLAVE_DEMO);
+
+        // Completa los nombres oficiales si quedaron sembrados de forma incompleta
+        actualizarNombreSiEsNecesario("pilar.rios", NOMBRE_OFICIAL_DRA_PILAR);
+        actualizarNombreSiEsNecesario("gloria.gonzalez", NOMBRE_OFICIAL_DRA_GLORIA);
+
+        // Retira las doctoras de ejemplo que se sembraban en versiones anteriores
+        retirarDoctoraLegada("laura.mendez");
+        retirarDoctoraLegada("sofia.castro");
+
+        // Deja de aceptar contraseñas en texto plano: las heredadas se codifican en BCrypt
+        migrarPasswordsEnTextoPlano();
         // Corrige rol legado del administrador (ADMINISTRADOR -> ADMIN) si existía
         if (usuarioRepository.existsByUsername("admin")) {
             Usuario adm = usuarioRepository.findByUsername("admin").orElse(null);
@@ -291,6 +308,63 @@ import java.util.Map;
             log.info("Catálogo de medicamentos: {} fármacos sembrados.", creados);
         } else {
             log.info("Catálogo de medicamentos: ya estaba poblado; nada que sembrar.");
+        }
+    }
+
+    /** Actualiza el nombre completo de una cuenta si estaba incompleto o con otro formato. */
+    private void actualizarNombreSiEsNecesario(String username, String nombreOficial) {
+        usuarioRepository.findByUsername(username).ifPresent(u -> {
+            if (u.getNombreCompleto() == null || !nombreOficial.equals(u.getNombreCompleto().trim())) {
+                u.setNombreCompleto(nombreOficial);
+                usuarioRepository.save(u);
+                log.info("Nombre de '{}' actualizado a '{}'.", username, nombreOficial);
+            }
+        });
+    }
+
+    /**
+     * Si la doctora de ejemplo ya no existe en la BD se asegura de retirarla. Si tiene
+     * historial clínico solo se desactiva; si no tiene citas, se elimina la cuenta.
+     */
+    private void retirarDoctoraLegada(String username) {
+        usuarioRepository.findByUsername(username).ifPresent(u -> {
+            if (citaRepo.existsByMedicoIdUsuario(u.getIdUsuario())) {
+                if (!Boolean.FALSE.equals(u.getActivo())) {
+                    u.setActivo(false);
+                    usuarioRepository.save(u);
+                    log.info("Doctora legada '{}' desactivada (conserva historial clínico).", username);
+                }
+            } else {
+                empleadoRepo.findByUsuarioIdUsuario(u.getIdUsuario()).ifPresent(empleadoRepo::delete);
+                usuarioRepository.delete(u);
+                log.info("Doctora legada '{}' eliminada: solo quedan las doctoras titulares.", username);
+            }
+        });
+    }
+
+    /**
+     * Convierte a BCrypt cualquier contraseña heredada guardada en texto plano.
+     * Si el valor no cumple la nueva regla, se asigna la clave por defecto del rol.
+     */
+    private void migrarPasswordsEnTextoPlano() {
+        for (Usuario u : usuarioRepository.findAll()) {
+            String p = u.getPassword();
+            if (p == null) {
+                continue;
+            }
+            String valor = p.trim();
+            boolean yaCodificada = valor.startsWith("{")
+                    || valor.matches("^\\$2[aby]\\$\\d{2}\\$.*");
+            if (yaCodificada) {
+                continue;
+            }
+            String valorFinal = valor;
+            if (!com.clinicahumana.clinica_humana.validation.PasswordPolicy.esValida(valor)) {
+                valorFinal = "ADMIN".equalsIgnoreCase(u.getRol()) ? CLAVE_ADMIN : CLAVE_DEMO;
+            }
+            u.setPassword(passwordEncoder.encode(valorFinal));
+            usuarioRepository.save(u);
+            log.warn("Contraseña en texto plano migrada a BCrypt para el usuario '{}'.", u.getUsername());
         }
     }
 

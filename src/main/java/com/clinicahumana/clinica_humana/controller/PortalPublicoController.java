@@ -118,10 +118,22 @@ public class PortalPublicoController {
                                          @RequestParam("fecha") String fecha) {
         try {
             LocalDate f = LocalDate.parse(fecha);
-            return citaService.listarPorMedicoYFecha(idMedico, f).stream()
+            java.util.Set<String> ocupados = new java.util.LinkedHashSet<>();
+            citaService.listarPorMedicoYFecha(idMedico, f).stream()
                     .filter(c -> !"CANCELADA".equalsIgnoreCase(c.getEstado()))
-                    .map(c -> c.getHora().toString())
-                    .toList();
+                    .forEach(c -> ocupados.add(c.getHora().toString()));
+            // Horarios bloqueados por la especialista
+            for (com.clinicahumana.clinica_humana.model.DisponibilidadHorario b
+                    : citaService.listarDisponibilidadPorMedicoYFecha(idMedico, f)) {
+                if ("BLOQUEADO".equalsIgnoreCase(b.getEstado())) {
+                    LocalTime t = b.getHoraInicio();
+                    while (t.isBefore(b.getHoraFin())) {
+                        ocupados.add(t.toString());
+                        t = t.plusMinutes(30);
+                    }
+                }
+            }
+            return new java.util.ArrayList<>(ocupados);
         } catch (DateTimeParseException e) {
             return List.of();
         }
@@ -230,6 +242,15 @@ public class PortalPublicoController {
         String espNorm = especialidad == null ? "" : especialidad.trim().toUpperCase();
         if (!"PEDIATRIA".equals(espNorm) && !"ODONTOLOGIA".equals(espNorm)) {
             return error(redirectAttributes, "Debe seleccionar una especialidad válida (Pediatría u Odontología).");
+        }
+
+        // Pediatría solo atiende pacientes de 0 a 15 años
+        if ("PEDIATRIA".equals(espNorm)) {
+            int edad = java.time.Period.between(fNacimiento, LocalDate.now()).getYears();
+            if (edad > 15) {
+                return error(redirectAttributes,
+                        "El panel de Pediatría solo atiende pacientes de 0 a 15 años. Para el paciente, elija Odontología.");
+            }
         }
 
         String rolEsperado = "PEDIATRIA".equals(espNorm) ? "PEDIATRA" : "ODONTOLOGIA";

@@ -86,6 +86,16 @@ public class CitaService {
     }
 
     private Cita guardarCitaValidada(Cita cita) {
+        // Pediatría solo atiende pacientes de 0 a 15 años
+        if ("PEDIATRIA".equalsIgnoreCase(cita.getEspecialidad()) && cita.getPaciente() != null) {
+            java.time.LocalDate fn = cita.getPaciente().getFechaNacimiento();
+            java.time.LocalDate hoy = java.time.LocalDate.now();
+            if (fn == null || fn.isAfter(hoy)
+                    || java.time.Period.between(fn, hoy).getYears() > 15) {
+                throw new IllegalStateException("El panel de Pediatría solo atiende pacientes de 0 a 15 años.");
+            }
+        }
+
         // Los paneles no se mezclan: el paciente debe estar registrado en el área de la especialidad
         AreaClinica areaCita = AreaClinica.paraEspecialidad(cita.getEspecialidad());
         if (areaCita != null && cita.getPaciente() != null
@@ -107,9 +117,21 @@ public class CitaService {
         if (horarioOcupado) {
             throw new IllegalStateException(MENSAJE_HORARIO_OCUPADO);
         }
+        validarHorarioNoBloqueado(idMedico, cita.getFecha(), cita.getHora());
 
         cita.setEstado("PROGRAMADA");
         return citaRepository.save(cita);
+    }
+
+    /** Rechaza la cita si la especialista bloqueó ese rango horario. */
+    public void validarHorarioNoBloqueado(Long idMedico, LocalDate fecha, java.time.LocalTime hora) {
+        for (DisponibilidadHorario b : disponibilidadRepository.findByMedicoIdUsuarioAndFecha(idMedico, fecha)) {
+            if ("BLOQUEADO".equalsIgnoreCase(b.getEstado())
+                    && !hora.isBefore(b.getHoraInicio()) && hora.isBefore(b.getHoraFin())) {
+                throw new IllegalStateException(
+                        "El horario seleccionado está bloqueado por la especialista. Por favor, elija otra hora o fecha.");
+            }
+        }
     }
 
     @Transactional
@@ -128,6 +150,7 @@ public class CitaService {
         if (horarioOcupado) {
             throw new IllegalStateException(MENSAJE_HORARIO_OCUPADO);
         }
+        validarHorarioNoBloqueado(cita.getMedico().getIdUsuario(), nuevaFecha, nuevaHora);
 
         cita.setFecha(nuevaFecha);
         cita.setHora(nuevaHora);
@@ -171,5 +194,14 @@ public class CitaService {
 
     public List<DisponibilidadHorario> listarDisponibilidadPorMedicoYFecha(Long idMedico, LocalDate fecha) {
         return disponibilidadRepository.findByMedicoIdUsuarioAndFecha(idMedico, fecha);
+    }
+
+    public List<DisponibilidadHorario> listarTodosLosBloqueos() {
+        return disponibilidadRepository.findAll();
+    }
+
+    @Transactional
+    public void desbloquearHorario(Long idDisponibilidad) {
+        disponibilidadRepository.deleteById(idDisponibilidad);
     }
 }

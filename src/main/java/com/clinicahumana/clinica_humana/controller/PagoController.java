@@ -4,6 +4,7 @@ import com.clinicahumana.clinica_humana.model.Cita;
 import com.clinicahumana.clinica_humana.model.Pago;
 import com.clinicahumana.clinica_humana.model.Usuario;
 import com.clinicahumana.clinica_humana.repository.PagoRepository;
+import com.clinicahumana.clinica_humana.service.BitacoraService;
 import com.clinicahumana.clinica_humana.service.CitaService;
 import com.clinicahumana.clinica_humana.service.ClinicoYPagosService;
 import com.clinicahumana.clinica_humana.service.UsuarioService;
@@ -36,6 +37,9 @@ public class PagoController {
 
     @Autowired
     private UsuarioService usuarioService;
+
+    @Autowired
+    private BitacoraService bitacoraService;
 
     // Panel Principal de Caja: Muestra historial de pagos y citas listas para cobro
     @GetMapping
@@ -185,7 +189,11 @@ public class PagoController {
         }
 
         try {
-            clinicoService.registrarPago(pago);
+            Pago pagoGuardado = clinicoService.registrarPago(pago);
+            bitacoraService.registrar("PAGO_REGISTRADO",
+                    "Pago #" + pagoGuardado.getIdPago() + " de $" + pagoGuardado.getMontoTotal()
+                            + " (" + pagoGuardado.getMetodoPago() + ") para la cita #" + idCita,
+                    "pago", String.valueOf(pagoGuardado.getIdPago()));
             redirectAttributes.addFlashAttribute("mensajeExito", "¡Pago registrado exitosamente por un total de $" + pago.getMontoTotal() + " MXN!");
             // Redirige directamente al comprobante oficial de pago recién emitido
             return "redirect:/pagos/comprobante/" + pago.getIdPago();

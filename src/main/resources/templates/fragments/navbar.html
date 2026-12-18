@@ -133,6 +133,23 @@
                     <i class="fa-solid fa-user-doctor text-blue-300"></i> PERSONAL
                 </a>
 
+                <!-- 1b. BITÁCORA, REPORTES Y RESPALDO (Solo Administrador) -->
+                <a sec:authorize="hasAnyRole('ADMIN', 'ADMINISTRADOR')"
+                   th:href="@{/admin/bitacora}"
+                   class="px-2 py-2 rounded-lg text-[11px] font-bold uppercase whitespace-nowrap hover:bg-indigo-800 transition flex items-center gap-1.5 text-blue-100">
+                    <i class="fa-solid fa-clipboard-list text-blue-300"></i> Bitácora
+                </a>
+                <a sec:authorize="hasAnyRole('ADMIN', 'ADMINISTRADOR')"
+                   th:href="@{/admin/reportes}"
+                   class="px-2 py-2 rounded-lg text-[11px] font-bold uppercase whitespace-nowrap hover:bg-indigo-800 transition flex items-center gap-1.5 text-blue-100">
+                    <i class="fa-solid fa-chart-column text-blue-300"></i> Reportes
+                </a>
+                <a sec:authorize="hasAnyRole('ADMIN', 'ADMINISTRADOR')"
+                   th:href="@{/admin/respaldo}"
+                   class="px-2 py-2 rounded-lg text-[11px] font-bold uppercase whitespace-nowrap hover:bg-indigo-800 transition flex items-center gap-1.5 text-blue-100">
+                    <i class="fa-solid fa-database text-blue-300"></i> Respaldo
+                </a>
+
                 <!-- 2. AGENDA / CITAS (Todos la ven, pero filtrada a su rol) -->
                 <a th:href="@{/citas}" class="px-2 py-2 rounded-lg text-[11px] font-bold uppercase whitespace-nowrap hover:bg-indigo-800 transition flex items-center gap-1.5 text-blue-100">
                     <i class="fa-solid fa-calendar-days text-blue-300"></i>
@@ -145,6 +162,13 @@
                     <i class="fa-solid fa-user-injured text-blue-300"></i>
                     <span sec:authorize="hasRole('PEDIATRA')">Pacientes</span>
                     <span sec:authorize="!hasRole('PEDIATRA')">Pacientes y Tutores</span>
+                </a>
+
+                <!-- 3a. HORARIOS Y BLOQUEOS (Doctoras y Admin) -->
+                <a sec:authorize="hasAnyRole('PEDIATRA', 'ODONTOLOGIA', 'ADMIN')"
+                   th:href="@{/horarios}"
+                   class="px-2 py-2 rounded-lg text-[11px] font-bold uppercase whitespace-nowrap hover:bg-indigo-800 transition flex items-center gap-1.5 text-blue-100">
+                    <i class="fa-solid fa-clock text-blue-300"></i> Horarios
                 </a>
 
                 <!-- 3b. CATALOGO DE MEDICAMENTOS (Personal medico y Admin) -->

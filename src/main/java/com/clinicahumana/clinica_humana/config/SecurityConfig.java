@@ -11,6 +11,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.multipart.support.MultipartFilter;
+import com.clinicahumana.clinica_humana.service.BitacoraService;
 
 @Configuration
 @EnableWebSecurity
@@ -23,10 +24,10 @@ public class SecurityConfig {
 
     /**
      * Encoder tolerante: el DelegatingPasswordEncoder de Spring exige que la contraseña
-     * guardada lleve prefijo ({bcrypt}, {noop}). Las cuentas sembradas por versiones
-     * anteriores quedaron en la BD con el hash bcrypt "pelado" ($2a$10$...) o con texto
-     * plano, lo que provocaba IllegalArgumentException en el login y acababa en 403.
-     * Aquí se aceptan las tres formas: con prefijo, hash bcrypt sin prefijo y texto plano.
+     * guardada lleve prefijo ({bcrypt}). Las cuentas sembradas por versiones
+     * anteriores quedaron en la BD con el hash bcrypt "pelado" ($2a$10$...), que se sigue
+     * aceptando. Las contraseñas en texto plano ya NO se aceptan: las heredadas se
+     * migraron a BCrypt al arrancar (DataInitializer).
      */
     static class EncoderCompatible implements PasswordEncoder {
 
@@ -51,8 +52,8 @@ public class SecurityConfig {
             if (guardada.matches("^\\$2[aby]\\$\\d{2}\\$.*")) {
                 return bcrypt.matches(rawPassword, guardada);
             }
-            // Contraseña legada en texto plano
-            return rawPassword.toString().equals(guardada);
+            // Contraseña en texto plano (legada): ya no se acepta
+            return false;
         }
     }
 
@@ -69,7 +70,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, BitacoraService bitacoraService) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 // Portada de entrada (elección de panel: Pediatría / Odontología) y recursos estáticos
@@ -119,6 +120,9 @@ public class SecurityConfig {
                 // Módulo CU06 (Cobros, Caja y Corte): cada panel maneja sus propios cobros.
                 // Pediatra cobra dentro de su panel; recepción solo odontología; admin ve todo (con filtro).
                 .requestMatchers("/pagos/**").hasAnyRole("RECEPCIONISTA", "PEDIATRA", "ODONTOLOGIA", "ADMIN")
+
+                // Horarios: las doctoras bloquean y desbloquean su disponibilidad; el admin supervisa
+                .requestMatchers("/horarios/**").hasAnyRole("PEDIATRA", "ODONTOLOGIA", "ADMIN")
                 
                 // El resto de rutas requiere sesión iniciada
                 .anyRequest().authenticated()
@@ -172,14 +176,26 @@ public class SecurityConfig {
                     }
 
                     if (isAdmin) {
+                        bitacoraService.registrarPara(authentication.getName(),
+                                roles.contains("ADMIN") ? "ADMIN" : String.join(",", roles),
+                                "INICIO_SESION", "Inicio de sesión en el panel ADMIN");
                         response.sendRedirect("/admin/dashboard");
                     } else {
+                        bitacoraService.registrarPara(authentication.getName(), String.join(",", roles),
+                                "INICIO_SESION", "Inicio de sesión en panel "
+                                        + (panel == null || panel.isBlank() ? "PRINCIPAL" : panel.toUpperCase()));
                         response.sendRedirect("/citas");
                     }
                 })
                 .failureHandler((request, response, exception) -> {
                     // Un login fallido vuelve al mismo panel desde el que se intentó entrar
                     String panel = request.getParameter("panel");
+                    try {
+                        String usuarioFallido = request.getParameter("username");
+                        bitacoraService.registrarPara(usuarioFallido, null, "INICIO_FALLIDO",
+                                "Intento fallido de inicio de sesión");
+                    } catch (Exception ignored) {
+                    }
                     String destino;
                     if ("ODONTOLOGIA".equalsIgnoreCase(panel)) {
                         destino = "/entrar/ODONTOLOGIA";

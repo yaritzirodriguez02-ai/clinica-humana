@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitácora - Clínica Humana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans pb-12">
+
+    <div th:replace="~{fragments/navbar :: barraNavegacion}"></div>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+            <div>
+                <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-indigo-600"></i> Bitácora del sistema
+                </h2>
+                <p class="text-xs text-slate-500">Quién hizo qué y cuándo: inicios de sesión, citas, pagos, cambios de usuarios y borrados.</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-left"></i> Volver al panel
+            </a>
+        </div>
+
+        <form th:action="@{/admin/bitacora}" method="get" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 flex flex-wrap gap-4 items-end">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Desde</label>
+                <input type="date" name="desde" th:value="${filtroDesde}" class="px-3 py-2 border border-slate-300 rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Hasta</label>
+                <input type="date" name="hasta" th:value="${filtroHasta}" class="px-3 py-2 border border-slate-300 rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Usuario</label>
+                <select name="usuario" class="px-3 py-2 border border-slate-300 rounded-lg text-sm min-w-[180px]">
+                    <option value="">Todos</option>
+                    <option th:each="u : ${usuarios}" th:value="${u}" th:text="${u}"
+                            th:selected="${filtroUsuario != null and filtroUsuario == u}"></option>
+                </select>
+            </div>
+            <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">
+                <i class="fa-solid fa-filter"></i> Filtrar
+            </button>
+            <a th:href="@{/admin/bitacora}" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold transition">Limpiar</a>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-500 uppercase tracking-wider">
+                            <th class="py-3 px-4 font-semibold">Fecha y hora</th>
+                            <th class="py-3 px-4 font-semibold">Usuario</th>
+                            <th class="py-3 px-4 font-semibold">Rol</th>
+                            <th class="py-3 px-4 font-semibold">Acción</th>
+                            <th class="py-3 px-4 font-semibold">Detalle</th>
+                            <th class="py-3 px-4 font-semibold">IP</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr th:if="${#lists.isEmpty(eventos)}">
+                            <td colspan="6" class="py-8 text-center text-slate-400">Sin eventos que coincidan con los filtros.</td>
+                        </tr>
+                        <tr th:each="e : ${eventos}" class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 font-mono text-slate-700 whitespace-nowrap"
+                                th:text="${e.fechaHora != null ? #temporals.format(e.fechaHora, 'dd/MM/yyyy HH:mm:ss') : '—'}">01/01/2026 10:00:00</td>
+                            <td class="py-2.5 px-4 font-semibold text-slate-800" th:text="${e.username != null ? e.username : '—'}">usuario</td>
+                            <td class="py-2.5 px-4 text-slate-600" th:text="${e.rol != null ? e.rol : '—'}">ADMIN</td>
+                            <td class="py-2.5 px-4">
+                                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]"
+                                      th:text="${e.accion}">ACCION</span>
+                            </td>
+                            <td class="py-2.5 px-4 text-slate-600" th:text="${e.detalle}">Detalle</td>
+                            <td class="py-2.5 px-4 font-mono text-slate-400" th:text="${e.ip != null ? e.ip : '—'}">127.0.0.1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

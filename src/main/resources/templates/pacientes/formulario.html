@@ -37,6 +37,16 @@
             <span th:text="${errorCurp}"></span>
         </div>
 
+        <div th:if="${errorEdad}" class="mb-6 p-4 bg-rose-100 border-l-4 border-rose-500 text-rose-800 rounded shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
+            <span th:text="${errorEdad}"></span>
+        </div>
+
+        <div th:if="${errorTutor}" class="mb-6 p-4 bg-rose-100 border-l-4 border-rose-500 text-rose-800 rounded shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
+            <span th:text="${errorTutor}"></span>
+        </div>
+
         <form th:action="@{/pacientes/guardar}" th:object="${paciente}" method="post" class="space-y-6">
             <input type="hidden" th:field="*{idPaciente}" />
             <input type="hidden" name="areaSlug" th:value="${areaActual.slug}" />
@@ -87,6 +97,9 @@
                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
                         <p th:if="${areaActual.slug == 'odontologia'}" class="text-[11px] text-slate-400 mt-1">
                             Este panel atiende niños, jóvenes y adultos sin restricción de edad.
+                        </p>
+                        <p th:if="${areaActual.slug == 'pediatria'}" class="text-[11px] text-amber-600 mt-1 font-semibold">
+                            El panel de Pediatría solo acepta pacientes de 0 a 15 años.
                         </p>
                         <span th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}" class="text-xs text-rose-500"></span>
                     </div>
@@ -156,7 +169,8 @@
                 </h2>
                 <p th:if="${areaActual.slug == 'odontologia'}" class="mb-4 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
                     <i class="fa-solid fa-circle-info mr-1"></i>
-                    Si el paciente acude por su cuenta (joven o adulto), deja este bloque vacío: el registro se guarda sin tutor.
+                    Si el paciente es adulto (18 años o más) y acude por su cuenta, deja este bloque vacío.
+                    Si el paciente es menor de 18 años, los datos del tutor son obligatorios.
                 </p>
                 <input type="hidden" th:field="*{tutor.idTutor}" />
 

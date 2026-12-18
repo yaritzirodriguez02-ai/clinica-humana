@@ -3,6 +3,7 @@ package com.clinicahumana.clinica_humana.controller;
 import com.clinicahumana.clinica_humana.model.AreaClinica;
 import com.clinicahumana.clinica_humana.model.Cita;
 import com.clinicahumana.clinica_humana.model.Usuario;
+import com.clinicahumana.clinica_humana.service.BitacoraService;
 import com.clinicahumana.clinica_humana.service.CitaService;
 import com.clinicahumana.clinica_humana.service.PacienteService;
 import com.clinicahumana.clinica_humana.service.UsuarioService;
@@ -32,6 +33,9 @@ public class CitaController {
 
     @Autowired
     private UsuarioService usuarioService;
+
+    @Autowired
+    private BitacoraService bitacoraService;
 
     // Listado general de la agenda de citas filtrado por rol
     @GetMapping
@@ -269,7 +273,12 @@ public class CitaController {
         }
 
         try {
-            citaService.agendarCita(cita);
+            Cita guardada = citaService.agendarCita(cita);
+            bitacoraService.registrar("CITA_CREADA",
+                    "Cita #" + guardada.getIdCita() + " para " + pacienteNombre(guardada)
+                            + " con " + (guardada.getMedico() != null ? guardada.getMedico().getNombreCompleto() : "")
+                            + " el " + guardada.getFecha() + " a las " + guardada.getHora(),
+                    "cita", String.valueOf(guardada.getIdCita()));
             redirectAttributes.addFlashAttribute("mensajeExito", "¡Cita agendada exitosamente!");
             return "redirect:/citas";
         } catch (IllegalStateException e) {
@@ -323,6 +332,10 @@ public class CitaController {
                                RedirectAttributes redirectAttributes) {
         try {
             citaService.cancelarCita(idCita, motivoCancelacion);
+            bitacoraService.registrar("CITA_CANCELADA",
+                    "Cita #" + idCita + " cancelada. Motivo: "
+                            + (motivoCancelacion == null ? "" : motivoCancelacion),
+                    "cita", String.valueOf(idCita));
             redirectAttributes.addFlashAttribute("mensajeExito", "Cita cancelada correctamente.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("mensajeError", "Error al cancelar la cita: " + e.getMessage());
@@ -336,6 +349,8 @@ public class CitaController {
         try {
             // Se marca directamente como NO_ASISTIO (agendarCita forzaría estado PROGRAMADA)
             citaService.marcarNoAsistio(idCita);
+            bitacoraService.registrar("CITA_NO_ASISTIO", "Cita #" + idCita + " marcada como NO ASISTIÓ",
+                    "cita", String.valueOf(idCita));
             redirectAttributes.addFlashAttribute("mensajeExito", "La cita se registró como 'No Asistió'.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("mensajeError", "Error al actualizar la cita: " + e.getMessage());
@@ -368,6 +383,9 @@ public class CitaController {
                 cita.setHora(nuevaHora);
                 cita.setEstado("PROGRAMADA");
                 citaService.agendarCita(cita);
+                bitacoraService.registrar("CITA_REPROGRAMADA",
+                        "Cita #" + idCita + " reagendada para " + nuevaFecha + " a las " + nuevaHora,
+                        "cita", String.valueOf(idCita));
                 redirectAttributes.addFlashAttribute("mensajeExito", "Cita reagendada con éxito para el " + nuevaFecha + " a las " + nuevaHora + " hrs.");
             }
         } catch (IllegalStateException e) {
@@ -376,5 +394,10 @@ public class CitaController {
             redirectAttributes.addFlashAttribute("mensajeError", "Error al reagendar la cita: " + e.getMessage());
         }
         return "redirect:/citas";
+    }
+
+    private String pacienteNombre(Cita cita) {
+        return cita.getPaciente() != null
+                ? cita.getPaciente().getNombre() + " " + cita.getPaciente().getApellidos() : "";
     }
 }

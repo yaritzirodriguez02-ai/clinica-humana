@@ -5,6 +5,8 @@ import com.clinicahumana.clinica_humana.model.Usuario;
 import com.clinicahumana.clinica_humana.repository.CitaRepository;
 import com.clinicahumana.clinica_humana.repository.EmpleadoRepository;
 import com.clinicahumana.clinica_humana.repository.UsuarioRepository;
+import com.clinicahumana.clinica_humana.service.BitacoraService;
+import com.clinicahumana.clinica_humana.validation.PasswordPolicy;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -39,6 +41,9 @@ public class EmpleadoController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private BitacoraService bitacoraService;
 
     // READ: listado de todo el personal ACTIVO
     @GetMapping
@@ -99,8 +104,8 @@ public class EmpleadoController {
             model.addAttribute("errorFormulario", "La contraseña es obligatoria para crear la cuenta de acceso.");
             return "empleados/formulario_empleado";
         }
-        if (!passwordVacio && password.trim().length() < 4) {
-            model.addAttribute("errorFormulario", "La contraseña debe tener al menos 4 caracteres.");
+        if (!passwordVacio && !PasswordPolicy.esValida(password.trim())) {
+            model.addAttribute("errorFormulario", PasswordPolicy.MENSAJE);
             return "empleados/formulario_empleado";
         }
         if (empleado.getEmail() == null || empleado.getEmail().trim().isEmpty()) {
@@ -128,6 +133,9 @@ public class EmpleadoController {
                 empleado.setUsuario(usuario);
                 empleadoRepo.save(empleado);
 
+                bitacoraService.registrar("USUARIO_CREADO",
+                        "Alta de colaborador '" + usuario.getUsername() + "' (" + usuario.getRol() + ")",
+                        "usuario", String.valueOf(usuario.getIdUsuario()));
                 redirectAttributes.addFlashAttribute("mensajeExito",
                         "Empleado registrado y cuenta creada exitosamente con contraseña encriptada (BCrypt).");
             } else {
@@ -164,6 +172,9 @@ public class EmpleadoController {
                 existente.setUsuario(usuario);
                 empleadoRepo.save(existente);
 
+                bitacoraService.registrar("USUARIO_ACTUALIZADO",
+                        "Actualización de colaborador '" + usuario.getUsername() + "' (" + usuario.getRol() + ")",
+                        "usuario", String.valueOf(usuario.getIdUsuario()));
                 redirectAttributes.addFlashAttribute("mensajeExito", "Colaborador actualizado correctamente.");
             }
         } catch (Exception e) {
@@ -190,6 +201,9 @@ public class EmpleadoController {
         if (tieneHistorial) {
             usuario.setActivo(false);
             usuarioRepo.save(usuario);
+            bitacoraService.registrar("USUARIO_BAJA",
+                    "Baja lógica del colaborador '" + usuario.getUsername() + "'",
+                    "usuario", String.valueOf(usuario.getIdUsuario()));
             redirectAttributes.addFlashAttribute("mensajeExito",
                     "Colaborador dado de baja: la cuenta quedó INACTIVA y ya no podrá iniciar sesión (conserva su historial clínico).");
             return "redirect:/empleados";
@@ -200,6 +214,9 @@ public class EmpleadoController {
         if (usuario != null) {
             try {
                 usuarioRepo.delete(usuario);
+                bitacoraService.registrar("USUARIO_ELIMINADO",
+                        "Eliminación permanente del colaborador '" + usuario.getUsername() + "'",
+                        "usuario", String.valueOf(usuario.getIdUsuario()));
                 redirectAttributes.addFlashAttribute("mensajeExito", "Colaborador eliminado permanentemente del sistema.");
             } catch (DataIntegrityViolationException e) {
                 usuario.setActivo(false);
