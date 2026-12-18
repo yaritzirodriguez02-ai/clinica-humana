@@ -4,6 +4,7 @@ import com.clinicahumana.clinica_humana.model.Cita;
 import com.clinicahumana.clinica_humana.model.ExpedienteOdontopediatrico;
 import com.clinicahumana.clinica_humana.model.ExpedientePediatrico;
 import com.clinicahumana.clinica_humana.model.Usuario;
+import com.clinicahumana.clinica_humana.service.BitacoraService;
 import com.clinicahumana.clinica_humana.service.CitaService;
 import com.clinicahumana.clinica_humana.service.ClinicoYPagosService;
 import com.clinicahumana.clinica_humana.service.UsuarioService;
@@ -29,6 +30,9 @@ public class ConsultaController {
 
     @Autowired
     private UsuarioService usuarioService;
+
+    @Autowired
+    private BitacoraService bitacoraService;
 
     // Atender Cita (redirige a Pediatría u Odontología según la especialidad)
     @GetMapping("/atender/{idCita}")
@@ -62,6 +66,14 @@ public class ConsultaController {
             redirectAttributes.addFlashAttribute("mensajeError",
                     "Solo la especialista asignada a esta cita (o el administrador) puede atenderla.");
             return "redirect:/citas";
+        }
+
+        // Al abrir la consulta, la cita PROGRAMADA cambia a EN_CONSULTA
+        if ("PROGRAMADA".equalsIgnoreCase(cita.getEstado())) {
+            cita = citaService.marcarEnConsulta(idCita);
+            bitacoraService.registrar("CITA_EN_CONSULTA",
+                    "Cita #" + idCita + " pasó a EN_CONSULTA al abrir la consulta",
+                    "cita", String.valueOf(idCita));
         }
 
         if ("PEDIATRIA".equalsIgnoreCase(cita.getEspecialidad())) {

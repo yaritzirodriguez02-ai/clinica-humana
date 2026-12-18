@@ -235,13 +235,15 @@ public class CitaController {
             return "citas/formulario";
         }
 
-        // 2. REGLA: Horario clínico oficial (09:00 a 19:00 hrs)
-        LocalTime apertura = LocalTime.of(9, 0);
-        LocalTime cierre = LocalTime.of(19, 0);
-
-        if (horaCita == null || horaCita.isBefore(apertura) || horaCita.isAfter(cierre)) {
+        // 2. REGLA: Horario clínico oficial (07:00 a 21:00 hrs) y descanso los domingos
+        if (fechaCita.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
             recargarCombos.run();
-            model.addAttribute("errorHorario", "Horario no permitido: La atención clínica es de 09:00 a 19:00 hrs.");
+            model.addAttribute("errorHorario", CitaService.MENSAJE_DOMINGO);
+            return "citas/formulario";
+        }
+        if (horaCita == null || horaCita.isBefore(CitaService.APERTURA) || horaCita.isAfter(CitaService.CIERRE)) {
+            recargarCombos.run();
+            model.addAttribute("errorHorario", CitaService.MENSAJE_HORARIO_FUERA);
             return "citas/formulario";
         }
 
@@ -342,6 +344,42 @@ public class CitaController {
         }
         return "redirect:/citas";
     }
+    // Pasar una cita PROGRAMADA a EN_CONSULTA desde la agenda
+    @PostMapping("/en-consulta")
+    public String marcarEnConsulta(@RequestParam("idCita") Long idCita,
+                                   Principal principal,
+                                   RedirectAttributes redirectAttributes) {
+        Cita cita = citaService.buscarPorId(idCita).orElse(null);
+        if (cita == null) {
+            redirectAttributes.addFlashAttribute("mensajeError", "La cita no existe.");
+            return "redirect:/citas";
+        }
+        Usuario usuarioActual = principal != null
+                ? usuarioService.buscarPorUsername(principal.getName()).orElse(null) : null;
+        boolean esAdmin = usuarioActual != null && "ADMIN".equalsIgnoreCase(usuarioActual.getRol());
+        boolean esAsignada = usuarioActual != null && cita.getMedico() != null
+                && usuarioActual.getIdUsuario().equals(cita.getMedico().getIdUsuario());
+        if (!esAdmin && !esAsignada) {
+            redirectAttributes.addFlashAttribute("mensajeError",
+                    "Solo la especialista asignada o el administrador pueden pasar la cita a EN_CONSULTA.");
+            return "redirect:/citas";
+        }
+        if (!"PROGRAMADA".equalsIgnoreCase(cita.getEstado())) {
+            redirectAttributes.addFlashAttribute("mensajeError",
+                    "Solo una cita PROGRAMADA puede pasar a EN_CONSULTA.");
+            return "redirect:/citas";
+        }
+        try {
+            citaService.marcarEnConsulta(idCita);
+            bitacoraService.registrar("CITA_EN_CONSULTA", "Cita #" + idCita + " marcada como EN_CONSULTA",
+                    "cita", String.valueOf(idCita));
+            redirectAttributes.addFlashAttribute("mensajeExito", "La cita pasó a estado EN_CONSULTA.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Error al actualizar la cita: " + e.getMessage());
+        }
+        return "redirect:/citas";
+    }
+
     // Marcar Inasistencia (No Asistió)
     @PostMapping("/no-asistio")
     public String marcarNoAsistio(@RequestParam("idCita") Long idCita,
@@ -370,10 +408,12 @@ public class CitaController {
                 redirectAttributes.addFlashAttribute("mensajeError", "La fecha para reagendar debe ser a partir de hoy.");
                 return "redirect:/citas";
             }
-            LocalTime apertura = LocalTime.of(9, 0);
-            LocalTime cierre = LocalTime.of(19, 0);
-            if (nuevaHora.isBefore(apertura) || nuevaHora.isAfter(cierre)) {
-                redirectAttributes.addFlashAttribute("mensajeError", "El horario clínico permitido es de 09:00 a 19:00 hrs.");
+            if (nuevaFecha.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+                redirectAttributes.addFlashAttribute("mensajeError", CitaService.MENSAJE_DOMINGO);
+                return "redirect:/citas";
+            }
+            if (nuevaHora.isBefore(CitaService.APERTURA) || nuevaHora.isAfter(CitaService.CIERRE)) {
+                redirectAttributes.addFlashAttribute("mensajeError", CitaService.MENSAJE_HORARIO_FUERA);
                 return "redirect:/citas";
             }
 

@@ -112,8 +112,16 @@ public class HorarioController {
             redirectAttributes.addFlashAttribute("mensajeError", "La fecha a bloquear debe ser hoy o una fecha futura.");
             return "redirect:/horarios";
         }
+        if (fecha.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Los domingos la clínica descansa; no es necesario bloquear ese día.");
+            return "redirect:/horarios";
+        }
         if (horaInicio == null || horaFin == null || !horaInicio.isBefore(horaFin)) {
             redirectAttributes.addFlashAttribute("mensajeError", "La hora de inicio debe ser menor que la hora de fin.");
+            return "redirect:/horarios?fecha=" + fecha;
+        }
+        if (horaInicio.isBefore(CitaService.APERTURA) || horaFin.isAfter(CitaService.CIERRE)) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El horario clínico es de 07:00 a 21:00 hrs.");
             return "redirect:/horarios?fecha=" + fecha;
         }
 

@@ -187,8 +187,10 @@
                             <td class="py-3 px-4 text-slate-600 max-w-xs truncate" th:text="${c.motivo}" th:title="${c.motivo}">Motivo de consulta</td>
                             <td class="py-3 px-4">
                                 <span class="px-2 py-0.5 text-xs font-bold uppercase tracking-wide rounded"
-                                      th:classappend="${c.estado == 'PROGRAMADA'} ? 'bg-blue-100 text-blue-800' : 
-                                                     (${c.estado == 'COMPLETADA'} ? 'bg-emerald-100 text-emerald-800' :                                                       (${c.estado == 'NO_ASISTIO'} ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'))"
+                                      th:classappend="${c.estado == 'PROGRAMADA'} ? 'bg-blue-100 text-blue-800' :
+                                                     (${c.estado == 'EN_CONSULTA'} ? 'bg-purple-100 text-purple-800' :
+                                                     (${c.estado == 'COMPLETADA'} ? 'bg-emerald-100 text-emerald-800' :
+                                                     (${c.estado == 'NO_ASISTIO'} ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')))"
                                       th:text="${c.estado}">PROGRAMADA</span>
                                 <!-- Procedencia de la cita: el portal público queda como solicitud en línea -->
                                 <div class="mt-1 flex flex-col items-start gap-1">
@@ -220,7 +222,17 @@
                                         </button>
                                     </form>
 
-                                    
+                                    <!-- 0.1 Pasar a EN_CONSULTA (solo especialista asignada o administrador) -->
+                                    <form th:if="${usuarioActual != null and (usuarioActual.rol == 'ADMIN' or (c.medico != null and c.medico.idUsuario != null and c.medico.idUsuario == usuarioActual.idUsuario))}"
+                                          th:action="@{/citas/en-consulta}" method="post" class="inline"
+                                          onsubmit="return confirm('¿Marcar esta cita como EN_CONSULTA?');">
+                                        <input type="hidden" name="idCita" th:value="${c.idCita}">
+                                        <button type="submit"
+                                                class="text-purple-800 hover:text-white bg-purple-100 hover:bg-purple-600 px-2 py-1 rounded text-xs font-bold inline-flex items-center gap-1 transition">
+                                            <i class="fa-solid fa-user-doctor"></i> En consulta
+                                        </button>
+                                    </form>
+
                                     <!-- 1. Atender: Exclusivo para la especialista ASIGNADA o el administrador -->
                                     <a th:if="${usuarioActual != null and (usuarioActual.rol == 'ADMIN' or (c.medico != null and c.medico.idUsuario != null and c.medico.idUsuario == usuarioActual.idUsuario))}"
                                        th:href="@{/consultas/atender/{id}(id=${c.idCita})}"
@@ -253,6 +265,19 @@
                                             class="text-rose-600 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded text-xs font-semibold inline-flex items-center gap-1 transition">
                                         <i class="fa-solid fa-ban"></i> Cancelar
                                     </button>
+                                </div>
+
+                                <!-- Si la cita está EN_CONSULTA: continuar la atención -->
+                                <div th:if="${c.estado == 'EN_CONSULTA'}" class="inline-flex items-center gap-1.5 flex-wrap justify-center">
+                                    <a th:if="${usuarioActual != null and (usuarioActual.rol == 'ADMIN' or (c.medico != null and c.medico.idUsuario != null and c.medico.idUsuario == usuarioActual.idUsuario))}"
+                                       th:href="@{/consultas/atender/{id}(id=${c.idCita})}"
+                                       class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded text-xs font-semibold inline-flex items-center gap-1 transition">
+                                        <i class="fa-solid fa-stethoscope"></i> Continuar atención
+                                    </a>
+                                    <span th:unless="${usuarioActual != null and (usuarioActual.rol == 'ADMIN' or (c.medico != null and c.medico.idUsuario != null and c.medico.idUsuario == usuarioActual.idUsuario))}"
+                                          class="text-purple-700 text-xs font-bold uppercase tracking-wide">
+                                        En consulta
+                                    </span>
                                 </div>
 
                                 <!-- Si la cita ya está COMPLETADA -->
@@ -308,25 +333,40 @@
                     <select id="nuevaHora" name="nuevaHora" required
                             class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono font-bold focus:ring-2 focus:ring-blue-500">
                         <option value="">-- Seleccionar Turno --</option>
-                        <option value="09:00">09:00 AM</option>
-                        <option value="09:30">09:30 AM</option>
-                        <option value="10:00">10:00 AM</option>
-                        <option value="10:30">10:30 AM</option>
-                        <option value="11:00">11:00 AM</option>
-                        <option value="11:30">11:30 AM</option>
-                        <option value="12:00">12:00 PM</option>
-                        <option value="12:30">12:30 PM</option>
-                        <option value="13:00">01:00 PM</option>
-                        <option value="13:30">01:30 PM</option>
-                        <option value="14:00">02:00 PM</option>
-                        <option value="16:00">04:00 PM</option>
-                        <option value="16:30">04:30 PM</option>
-                        <option value="17:00">05:00 PM</option>
-                        <option value="17:30">05:30 PM</option>
-                        <option value="18:00">06:00 PM</option>
-                        <option value="18:30">06:30 PM</option>
-                        <option value="19:00">07:00 PM</option>
+                        <option value="07:00">07:00 hrs</option>
+                        <option value="07:30">07:30 hrs</option>
+                        <option value="08:00">08:00 hrs</option>
+                        <option value="08:30">08:30 hrs</option>
+                        <option value="09:00">09:00 hrs</option>
+                        <option value="09:30">09:30 hrs</option>
+                        <option value="10:00">10:00 hrs</option>
+                        <option value="10:30">10:30 hrs</option>
+                        <option value="11:00">11:00 hrs</option>
+                        <option value="11:30">11:30 hrs</option>
+                        <option value="12:00">12:00 hrs</option>
+                        <option value="12:30">12:30 hrs</option>
+                        <option value="13:00">13:00 hrs</option>
+                        <option value="13:30">13:30 hrs</option>
+                        <option value="14:00">14:00 hrs</option>
+                        <option value="14:30">14:30 hrs</option>
+                        <option value="15:00">15:00 hrs</option>
+                        <option value="15:30">15:30 hrs</option>
+                        <option value="16:00">16:00 hrs</option>
+                        <option value="16:30">16:30 hrs</option>
+                        <option value="17:00">17:00 hrs</option>
+                        <option value="17:30">17:30 hrs</option>
+                        <option value="18:00">18:00 hrs</option>
+                        <option value="18:30">18:30 hrs</option>
+                        <option value="19:00">19:00 hrs</option>
+                        <option value="19:30">19:30 hrs</option>
+                        <option value="20:00">20:00 hrs</option>
+                        <option value="20:30">20:30 hrs</option>
+                        <option value="21:00">21:00 hrs</option>
                     </select>
+                    <p class="text-[10px] text-slate-400 mt-1">Atención de 07:00 a 21:00 hrs. Los domingos la clínica descansa.</p>
+                    <p id="avisoDomingoReprogramar" class="hidden text-xs font-semibold text-rose-600 mt-1">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Los domingos la clínica descansa. Elija otro día.
+                    </p>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
                     <button type="button" onclick="cerrarModalReprogramar()" class="group relative inline-flex items-center gap-1 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border border-white/20 bg-gradient-to-r from-slate-200 to-slate-100 hover:from-slate-300 hover:to-slate-200 text-slate-800 shadow-sm transition">Cancelar
@@ -378,8 +418,26 @@
                 const m = String(hoy.getMonth() + 1).padStart(2, '0');
                 const d = String(hoy.getDate()).padStart(2, '0');
                 fechaInput.min = `${a}-${m}-${d}`;
+                fechaInput.addEventListener("change", validarDomingoReprogramar);
+            }
+            const formReprogramar = document.querySelector('#modalReprogramar form');
+            if (formReprogramar) {
+                formReprogramar.addEventListener("submit", function(e) {
+                    if (!validarDomingoReprogramar()) e.preventDefault();
+                });
             }
         });
+
+        function validarDomingoReprogramar() {
+            const fechaInput = document.getElementById("nuevaFecha");
+            const aviso = document.getElementById("avisoDomingoReprogramar");
+            if (!fechaInput || !fechaInput.value) { if (aviso) aviso.classList.add("hidden"); return true; }
+            const f = new Date(fechaInput.value + "T00:00:00");
+            const esDomingo = f.getDay() === 0;
+            if (aviso) aviso.classList.toggle("hidden", !esDomingo);
+            if (esDomingo) fechaInput.focus();
+            return !esDomingo;
+        }
 
         function abrirModalReprogramar(id, fecha, hora) {
             document.getElementById('idCitaReprogramar').value = id;

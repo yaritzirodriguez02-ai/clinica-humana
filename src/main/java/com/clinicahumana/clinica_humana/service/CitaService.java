@@ -22,6 +22,14 @@ public class CitaService {
     public static final String MENSAJE_HORARIO_OCUPADO =
             "El horario seleccionado ya se encuentra ocupado para este médico. Por favor, elija otra hora o fecha.";
 
+    /** Horario clínico oficial de la clínica: 07:00 a 21:00 hrs, de lunes a sábado. */
+    public static final java.time.LocalTime APERTURA = java.time.LocalTime.of(7, 0);
+    public static final java.time.LocalTime CIERRE = java.time.LocalTime.of(21, 0);
+    public static final String MENSAJE_DOMINGO =
+            "Los domingos la clínica descansa. Si necesita atención ese día, comuníquese por teléfono para consultar disponibilidad con las especialistas.";
+    public static final String MENSAJE_HORARIO_FUERA =
+            "Horario no permitido: la atención clínica es de 07:00 a 21:00 hrs.";
+
 
     @Autowired
     private CitaRepository citaRepository;
@@ -85,7 +93,22 @@ public class CitaService {
         }
     }
 
+    /** Valida el horario clínico oficial: 07:00 a 21:00 hrs y sin domingos. */
+    public void validarHorarioClinico(LocalDate fecha, java.time.LocalTime hora) {
+        if (fecha == null || hora == null) {
+            throw new IllegalStateException("La fecha y la hora de la cita son obligatorias.");
+        }
+        if (fecha.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+            throw new IllegalStateException(MENSAJE_DOMINGO);
+        }
+        if (hora.isBefore(APERTURA) || hora.isAfter(CIERRE)) {
+            throw new IllegalStateException(MENSAJE_HORARIO_FUERA);
+        }
+    }
+
     private Cita guardarCitaValidada(Cita cita) {
+        validarHorarioClinico(cita.getFecha(), cita.getHora());
+
         // Pediatría solo atiende pacientes de 0 a 15 años
         if ("PEDIATRIA".equalsIgnoreCase(cita.getEspecialidad()) && cita.getPaciente() != null) {
             java.time.LocalDate fn = cita.getPaciente().getFechaNacimiento();
@@ -136,6 +159,7 @@ public class CitaService {
 
     @Transactional
     public Cita reprogramarCita(Long idCita, LocalDate nuevaFecha, java.time.LocalTime nuevaHora) {
+        validarHorarioClinico(nuevaFecha, nuevaHora);
         Cita cita = citaRepository.findById(idCita)
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con ID: " + idCita));
 
@@ -156,6 +180,18 @@ public class CitaService {
         cita.setHora(nuevaHora);
         cita.setEstado("PROGRAMADA");
         return citaRepository.save(cita);
+    }
+
+    // Al abrir la consulta, una cita PROGRAMADA pasa a EN_CONSULTA
+    @Transactional
+    public Cita marcarEnConsulta(Long idCita) {
+        Cita cita = citaRepository.findById(idCita)
+                .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con ID: " + idCita));
+        if ("PROGRAMADA".equalsIgnoreCase(cita.getEstado())) {
+            cita.setEstado("EN_CONSULTA");
+            return citaRepository.save(cita);
+        }
+        return cita;
     }
 
     // Marca la cita como NO_ASISTIO sin pasar por agendarCita (que fuerza estado PROGRAMADA)

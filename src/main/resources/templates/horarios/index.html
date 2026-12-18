@@ -20,6 +20,7 @@
             <p class="text-xs text-slate-500">
                 Consulta tus horarios, bloquea rangos para citas personales o descansos y desbloquéalos cuando quieras.
                 Los horarios bloqueados no se pueden agendar desde el panel ni desde el portal en línea.
+                El horario clínico es de 07:00 a 21:00 hrs, de lunes a sábado; los domingos la clínica descansa.
             </p>
         </div>
 
@@ -58,11 +59,11 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Hora inicio *</label>
-                    <input type="time" name="horaInicio" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono">
+                    <input type="time" name="horaInicio" required min="07:00" max="21:00" value="07:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Hora fin *</label>
-                    <input type="time" name="horaFin" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono">
+                    <input type="time" name="horaFin" required min="07:00" max="21:00" value="21:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Motivo</label>

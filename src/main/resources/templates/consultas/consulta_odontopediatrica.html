@@ -54,6 +54,43 @@
             </div>
         </div>
 
+        <!-- Aviso de privacidad y uso de imágenes clínicas (Odontología) -->
+        <div class="bg-blue-50 p-5 rounded-xl shadow-sm border border-blue-200 mb-6 text-xs text-slate-700 space-y-3">
+            <h3 class="text-sm font-black uppercase tracking-wide text-blue-900 flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-blue-700"></i>
+                Aviso de privacidad y uso de imágenes clínicas
+            </h3>
+            <p class="flex items-start gap-2 font-semibold text-blue-900">
+                <i class="fa-solid fa-shield-halved text-blue-700 mt-0.5"></i>
+                <span>
+                    En Odontología se toman fotografías clínicas, radiografías y estudios de imagen
+                    para el diagnóstico y seguimiento del tratamiento dental.
+                </span>
+            </p>
+            <details class="bg-white/70 border border-blue-200 rounded-lg p-3">
+                <summary class="cursor-pointer font-bold text-blue-900 text-[11px] uppercase tracking-wide">
+                    Leer el aviso completo
+                </summary>
+                <div class="mt-2 space-y-2 text-[11px] leading-relaxed text-slate-700">
+                    <p><strong>Responsable:</strong> Clínica Humana · CISO Odontología, con domicilio en Av. Lázaro Cárdenas #59, 3er Piso, Col. Haciendita, Chilpancingo de los Bravo, Gro.</p>
+                    <p><strong>Datos e imágenes que se recaban:</strong> fotografías intraorales y de perfil del paciente, radiografías, tomografías u otros estudios de imagen, así como los datos clínicos necesarios para su interpretación.</p>
+                    <p><strong>Finalidad:</strong> integrar el expediente clínico dental, realizar diagnóstico, plan de tratamiento, seguimiento y, en su caso, mostrar el caso al propio paciente o a su tutor para explicar la evolución. Las imágenes no se difundirán, publicarán ni compartirán con terceros y no se usarán con fines publicitarios sin una autorización adicional por escrito.</p>
+                    <p><strong>Resguardo:</strong> las imágenes se conservan de forma confidencial dentro del expediente clínico electrónico, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares y a la NOM-004-SSA3-2012 del Expediente Clínico.</p>
+                    <p><strong>Derechos:</strong> el tutor legal o el paciente adulto puede negar o revocar este consentimiento en cualquier momento, sin que ello afecte la atención odontológica recibida.</p>
+                </div>
+            </details>
+            <div>
+                <span th:if="${expediente.cita != null and expediente.cita.aceptaUsoFotosClinicas}"
+                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wide">
+                    <i class="fa-solid fa-shield-halved"></i> Imágenes clínicas autorizadas por el paciente o tutor
+                </span>
+                <span th:unless="${expediente.cita != null and expediente.cita.aceptaUsoFotosClinicas}"
+                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wide">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Sin autorización de imágenes registrada en la cita
+                </span>
+            </div>
+        </div>
+
         <form th:action="@{/consultas/odontologia/guardar}" th:object="${expediente}" method="post" class="space-y-6">
             <input type="hidden" th:field="*{cita.idCita}" />
             <input type="hidden" th:field="*{paciente.idPaciente}" />
