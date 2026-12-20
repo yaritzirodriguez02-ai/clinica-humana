@@ -186,7 +186,7 @@
                 </a>
 
                 <!-- 3d. LIMPIEZA DE REGISTROS (cada especialista administra la de su área) -->
-                <a sec:authorize="hasAnyRole('ODONTOLOGIA', 'PEDIATRA')"
+                <a sec:authorize="hasAnyRole('ODONTOLOGIA', 'PEDIATRA', 'ADMIN')"
                    th:href="@{/registros}"
                    class="px-2 py-2 rounded-lg text-[11px] font-bold uppercase whitespace-nowrap transition flex items-center gap-1.5 text-blue-100">
                     <i class="fa-solid fa-broom"></i>
