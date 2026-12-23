@@ -78,6 +78,10 @@ public class ClinicoYPagosService {
 
         // Actualizar estado de la cita existente en BD sin violar validaciones @NotNull
         citaExistente.setEstado("COMPLETADA");
+        // Registrar en la cita si el paciente o tutor aceptó el aviso de privacidad y uso de imágenes
+        if (exp.getCita() != null) {
+            citaExistente.setAceptaUsoFotosClinicas(Boolean.TRUE.equals(exp.getCita().getAceptaUsoFotosClinicas()));
+        }
         citaRepo.save(citaExistente);
 
         // Asociar las referencias completas de la base de datos al expediente

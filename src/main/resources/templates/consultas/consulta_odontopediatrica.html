@@ -79,19 +79,28 @@
                     <p><strong>Derechos:</strong> el tutor legal o el paciente adulto puede negar o revocar este consentimiento en cualquier momento, sin que ello afecte la atención odontológica recibida.</p>
                 </div>
             </details>
+            <label class="flex items-start gap-2 bg-white/70 border border-blue-200 rounded-lg p-3 cursor-pointer">
+                <input type="checkbox" id="aceptaAvisoClinico" name="cita.aceptaUsoFotosClinicas" value="true"
+                       form="formExpediente" class="mt-0.5 w-4 h-4 accent-blue-700"
+                       th:checked="${expediente.cita != null and expediente.cita.aceptaUsoFotosClinicas}">
+                <span class="text-[11px] leading-relaxed text-slate-700">
+                    El paciente o su tutor legal <strong>acepta el aviso de privacidad y autoriza el uso de las
+                    fotografías clínicas</strong> exclusivamente para fines clínicos y de seguimiento dental.
+                </span>
+            </label>
             <div>
-                <span th:if="${expediente.cita != null and expediente.cita.aceptaUsoFotosClinicas}"
+                <span id="estadoAvisoSi" th:if="${expediente.cita != null and expediente.cita.aceptaUsoFotosClinicas}"
                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wide">
                     <i class="fa-solid fa-shield-halved"></i> Imágenes clínicas autorizadas por el paciente o tutor
                 </span>
-                <span th:unless="${expediente.cita != null and expediente.cita.aceptaUsoFotosClinicas}"
+                <span id="estadoAvisoNo" th:unless="${expediente.cita != null and expediente.cita.aceptaUsoFotosClinicas}"
                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wide">
                     <i class="fa-solid fa-triangle-exclamation"></i> Sin autorización de imágenes registrada en la cita
                 </span>
             </div>
         </div>
 
-        <form th:action="@{/consultas/odontologia/guardar}" th:object="${expediente}" method="post" class="space-y-6">
+        <form id="formExpediente" th:action="@{/consultas/odontologia/guardar}" th:object="${expediente}" method="post" class="space-y-6">
             <input type="hidden" th:field="*{cita.idCita}" />
             <input type="hidden" th:field="*{paciente.idPaciente}" />
             <input type="hidden" th:field="*{medico.idUsuario}" />
@@ -314,6 +323,24 @@
                     primeroInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             });
+
+            // Estado visual del aviso de privacidad al marcar o desmarcar la casilla
+            const chkAviso = document.getElementById('aceptaAvisoClinico');
+            if (chkAviso) {
+                chkAviso.addEventListener('change', function () {
+                    const badge = document.getElementById('estadoAvisoSi') || document.getElementById('estadoAvisoNo');
+                    if (!badge) return;
+                    if (chkAviso.checked) {
+                        badge.id = 'estadoAvisoSi';
+                        badge.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wide';
+                        badge.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Imágenes clínicas autorizadas por el paciente o tutor';
+                    } else {
+                        badge.id = 'estadoAvisoNo';
+                        badge.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wide';
+                        badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Sin autorización de imágenes registrada en la cita';
+                    }
+                });
+            }
         });
     </script>
 </body>

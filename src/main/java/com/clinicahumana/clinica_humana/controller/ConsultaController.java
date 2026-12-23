@@ -148,8 +148,12 @@ public class ConsultaController {
         }
 
         if (result.hasErrors()) {
+            // Conservar la casilla del aviso de privacidad tal como la marcó la doctora
+            Boolean aceptaAviso = expediente.getCita() != null
+                    ? expediente.getCita().getAceptaUsoFotosClinicas() : null;
             // Recargar los objetos completos desde la BD para poder volver a pintar la vista
             citaService.buscarPorId(expediente.getCita().getIdCita()).ifPresent(cita -> {
+                cita.setAceptaUsoFotosClinicas(Boolean.TRUE.equals(aceptaAviso));
                 expediente.setCita(cita);
                 expediente.setPaciente(cita.getPaciente());
                 expediente.setMedico(cita.getMedico());
