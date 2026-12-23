@@ -183,6 +183,17 @@ public class PagoController {
         pago.setPaciente(citaExistente.getPaciente());
         pago.setMedico(citaExistente.getMedico());
 
+        String conceptoLimpio = pago.getConcepto() != null ? pago.getConcepto().trim() : "";
+        if (conceptoLimpio.isEmpty()) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El concepto de cobro es obligatorio.");
+            return "redirect:/pagos/cobrar/" + idCita;
+        }
+        if (conceptoLimpio.length() > 150) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El concepto no debe exceder 150 caracteres.");
+            return "redirect:/pagos/cobrar/" + idCita;
+        }
+        pago.setConcepto(conceptoLimpio);
+
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("mensajeError", "Por favor verifique los campos del cobro.");
             return "redirect:/pagos/cobrar/" + idCita;

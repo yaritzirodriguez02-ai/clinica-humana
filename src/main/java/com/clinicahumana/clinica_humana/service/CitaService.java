@@ -217,7 +217,8 @@ public class CitaService {
         Cita cita = citaRepository.findById(idCita)
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con ID: " + idCita));
         cita.setEstado("CANCELADA");
-        cita.setMotivoCancelacion(motivoCancelacion);
+        cita.setMotivoCancelacion(motivoCancelacion == null ? null
+                : (motivoCancelacion.length() > 255 ? motivoCancelacion.substring(0, 255) : motivoCancelacion));
         citaRepository.save(cita);
     }
 

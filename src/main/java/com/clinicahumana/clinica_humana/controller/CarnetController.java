@@ -197,8 +197,12 @@ public class CarnetController {
 
         anotacion.setFecha(fecha);
         anotacion.setHora(hora);
-        anotacion.setTratamientoRealizar(tratamiento == null || tratamiento.isBlank()
-                ? "Consulta odontológica" : tratamiento.trim());
+        String tratamientoLimpio = tratamiento == null || tratamiento.isBlank()
+                ? "Consulta odontológica" : tratamiento.trim();
+        if (tratamientoLimpio.length() > 255) {
+            tratamientoLimpio = tratamientoLimpio.substring(0, 255);
+        }
+        anotacion.setTratamientoRealizar(tratamientoLimpio);
         anotacion.setTotalPago(total);
         carnetCitasService.guardarCarnet(anotacion);
 

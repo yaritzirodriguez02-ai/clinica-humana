@@ -67,13 +67,13 @@ if (!recetasExistentes.isEmpty()) {
                         model.addAttribute("peso", exp.getPeso());
                         model.addAttribute("talla", exp.getTalla());
                         model.addAttribute("temperatura", exp.getTemperatura());
-                        receta.setDiagnosticoResumen(exp.getDiagnostico());
+                        receta.setDiagnosticoResumen(truncar(exp.getDiagnostico(), 255));
                         receta.setFirmaBase64(exp.getFirmaMedicoBase64());
                     });
         } else {
             expOdontoRepo.findByPacienteIdPacienteOrderByFechaAtencionDesc(cita.getPaciente().getIdPaciente())
                     .stream().findFirst().ifPresent(exp -> {
-                        receta.setDiagnosticoResumen(exp.getDiagnosticoDental());
+                        receta.setDiagnosticoResumen(truncar(exp.getDiagnosticoDental(), 255));
                         receta.setFirmaBase64(exp.getFirmaMedicoBase64());
                     });
         }
@@ -100,6 +100,13 @@ if (!recetasExistentes.isEmpty()) {
         return (arreglo != null && arreglo.length > i && arreglo[i] != null) ? arreglo[i].trim() : "";
     }
 
+    private String truncar(String texto, int max) {
+        if (texto == null || texto.length() <= max) {
+            return texto;
+        }
+        return texto.substring(0, max);
+    }
+
     // Guardar receta con lista dinámica de medicamentos (captura libre)
     @PostMapping("/guardar")
     public String guardarReceta(@ModelAttribute("receta") Receta receta,
@@ -116,6 +123,7 @@ if (!recetasExistentes.isEmpty()) {
         receta.setCita(cita);
         receta.setPaciente(cita.getPaciente());
         receta.setMedico(cita.getMedico());
+        receta.setDiagnosticoResumen(truncar(receta.getDiagnosticoResumen(), 255));
 
         List<String> errores = new ArrayList<>();
         List<Map<String, String>> renglones = new ArrayList<>();
@@ -143,9 +151,28 @@ if (!recetasExistentes.isEmpty()) {
                 String dosisValor = valor(dosis, i);
                 String frecValor = valor(frecuencias, i);
                 String durValor = valor(duraciones, i);
-                // Sin restricciones de nombre, dosis, frecuencia o duración:
-                // la médica puede escribir libremente cualquier fármaco que conozca
-                // o elegir uno del catálogo interno.
+                String indicValor = valor(indicaciones, i);
+                // Sin restricciones de contenido: la médica puede escribir libremente
+                // cualquier fármaco que conozca o elegir uno del catálogo interno.
+                // Solo se respetan los límites físicos de la base de datos.
+                if (med.length() > 120) {
+                    errores.add("Renglón " + (i + 1) + ": el medicamento no debe exceder 120 caracteres.");
+                }
+                if (present.length() > 80) {
+                    errores.add("Renglón " + (i + 1) + ": la presentación no debe exceder 80 caracteres.");
+                }
+                if (dosisValor.length() > 60) {
+                    errores.add("Renglón " + (i + 1) + ": la dosis no debe exceder 60 caracteres.");
+                }
+                if (frecValor.length() > 60) {
+                    errores.add("Renglón " + (i + 1) + ": la frecuencia no debe exceder 60 caracteres.");
+                }
+                if (durValor.length() > 40) {
+                    errores.add("Renglón " + (i + 1) + ": la duración no debe exceder 40 caracteres.");
+                }
+                if (indicValor.length() > 200) {
+                    errores.add("Renglón " + (i + 1) + ": las indicaciones específicas no deben exceder 200 caracteres.");
+                }
                 Map<String, String> renglon = new LinkedHashMap<>();
                 renglon.put("medicamento", med);
                 renglon.put("presentacion", present);

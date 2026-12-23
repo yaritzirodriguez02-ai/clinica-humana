@@ -56,12 +56,12 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nombre(s) *</label>
-                            <input type="text" name="nombrePaciente" required placeholder="Nombre del paciente"
+                            <input type="text" name="nombrePaciente" required maxlength="100" placeholder="Nombre del paciente"
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Apellidos *</label>
-                            <input type="text" name="apellidosPaciente" required placeholder="Apellidos"
+                            <input type="text" name="apellidosPaciente" required maxlength="100" placeholder="Apellidos"
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
@@ -87,12 +87,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nombre del Tutor *</label>
-                            <input type="text" name="nombreTutor" required placeholder="Ej. Juan / María"
+                            <input type="text" name="nombreTutor" required maxlength="100" placeholder="Ej. Juan / María"
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Apellidos del Tutor *</label>
-                            <input type="text" name="apellidosTutor" required placeholder="Apellidos completos"
+                            <input type="text" name="apellidosTutor" required maxlength="100" placeholder="Apellidos completos"
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
@@ -170,7 +170,7 @@
                         </div>
                         <div class="sm:col-span-3">
                             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Motivo o Síntomas *</label>
-                            <textarea name="motivo" rows="2" required placeholder="Describe brevemente el motivo de la consulta..."
+                            <textarea name="motivo" rows="2" required maxlength="255" placeholder="Describe brevemente el motivo de la consulta..."
                                       class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
                         </div>
                     </div>

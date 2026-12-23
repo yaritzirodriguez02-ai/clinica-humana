@@ -141,7 +141,11 @@ public class HorarioController {
         bloqueo.setHoraInicio(horaInicio);
         bloqueo.setHoraFin(horaFin);
         bloqueo.setEstado("BLOQUEADO");
-        bloqueo.setMotivoBloqueo(motivo != null && !motivo.isBlank() ? motivo.trim() : "Horario bloqueado");
+        String motivoLimpio = motivo != null && !motivo.isBlank() ? motivo.trim() : "Horario bloqueado";
+        if (motivoLimpio.length() > 255) {
+            motivoLimpio = motivoLimpio.substring(0, 255);
+        }
+        bloqueo.setMotivoBloqueo(motivoLimpio);
         citaService.bloquearHorario(bloqueo);
 
         bitacoraService.registrar("HORARIO_BLOQUEADO",

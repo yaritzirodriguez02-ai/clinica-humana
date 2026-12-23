@@ -98,6 +98,10 @@ public class EmpleadoController {
             model.addAttribute("errorFormulario", "El usuario (username) es obligatorio.");
             return "empleados/formulario_empleado";
         }
+        if (usernameNormalizado.length() > 50) {
+            model.addAttribute("errorFormulario", "El usuario (username) no debe exceder 50 caracteres.");
+            return "empleados/formulario_empleado";
+        }
 
         boolean passwordVacio = password == null || password.trim().isEmpty();
         if (!esEdicion && passwordVacio) {

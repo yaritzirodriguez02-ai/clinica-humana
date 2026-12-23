@@ -132,7 +132,7 @@
                     <div th:if="${renglones == null}" class="grid grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center renglon-med">
                         <div class="col-span-3">
                             <input type="text" name="medicamento[]" list="listaMedicamentos" oninput="autoCompletarPresentacion(this)"
-                                   placeholder="Del catálogo o escribir libre" required
+                                   placeholder="Del catálogo o escribir libre" required maxlength="120"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="col-span-1">
@@ -142,19 +142,19 @@
                             </a>
                         </div>
                         <div class="col-span-2">
-                            <input type="text" name="presentacion[]" placeholder="Presentación (Ej. Jbe 120mg)"
+                            <input type="text" name="presentacion[]" placeholder="Presentación (Ej. Jbe 120mg)" maxlength="80"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                         </div>
                         <div class="col-span-2">
-                            <input type="text" name="dosis[]" placeholder="Dosis (Ej. 1 pastilla, 5 ml)"
+                            <input type="text" name="dosis[]" placeholder="Dosis (Ej. 1 pastilla, 5 ml)" maxlength="60"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                         </div>
                         <div class="col-span-2">
-                            <input type="text" name="frecuencia[]" placeholder="Cada (Ej. 8 hrs)"
+                            <input type="text" name="frecuencia[]" placeholder="Cada (Ej. 8 hrs)" maxlength="60"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                         </div>
                         <div class="col-span-2 flex items-center gap-1">
-                            <input type="text" name="duracion[]" placeholder="Por (Ej. 5 días)"
+                            <input type="text" name="duracion[]" placeholder="Por (Ej. 5 días)" maxlength="40"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                             <button type="button" onclick="eliminarRenglon(this)" class="text-rose-500 hover:text-rose-700 p-1 text-sm">
                                 <i class="fa-solid fa-trash"></i>
@@ -166,7 +166,7 @@
                     <div th:each="r : ${renglones}" class="grid grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center renglon-med">
                         <div class="col-span-3">
                             <input type="text" name="medicamento[]" list="listaMedicamentos" oninput="autoCompletarPresentacion(this)"
-                                   th:value="${r.medicamento}" placeholder="Del catálogo o escribir libre" required
+                                   th:value="${r.medicamento}" placeholder="Del catálogo o escribir libre" required maxlength="120"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="col-span-1">
@@ -176,19 +176,19 @@
                             </a>
                         </div>
                         <div class="col-span-2">
-                            <input type="text" name="presentacion[]" th:value="${r.presentacion}" placeholder="Presentación (Ej. Jbe 120mg)"
+                            <input type="text" name="presentacion[]" th:value="${r.presentacion}" placeholder="Presentación (Ej. Jbe 120mg)" maxlength="80"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                         </div>
                         <div class="col-span-2">
-                            <input type="text" name="dosis[]" th:value="${r.dosis}" placeholder="Dosis (Ej. 1 pastilla, 5 ml)"
+                            <input type="text" name="dosis[]" th:value="${r.dosis}" placeholder="Dosis (Ej. 1 pastilla, 5 ml)" maxlength="60"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                         </div>
                         <div class="col-span-2">
-                            <input type="text" name="frecuencia[]" th:value="${r.frecuencia}" placeholder="Cada (Ej. 8 hrs)"
+                            <input type="text" name="frecuencia[]" th:value="${r.frecuencia}" placeholder="Cada (Ej. 8 hrs)" maxlength="60"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                         </div>
                         <div class="col-span-2 flex items-center gap-1">
-                            <input type="text" name="duracion[]" th:value="${r.duracion}" placeholder="Por (Ej. 5 días)"
+                            <input type="text" name="duracion[]" th:value="${r.duracion}" placeholder="Por (Ej. 5 días)" maxlength="40"
                                    class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                             <button type="button" onclick="eliminarRenglon(this)" class="text-rose-500 hover:text-rose-700 p-1 text-sm">
                                 <i class="fa-solid fa-trash"></i>
@@ -218,7 +218,7 @@
             const html = `
             <div class="grid grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center renglon-med">
                 <div class="col-span-3">
-                    <input type="text" name="medicamento[]" list="listaMedicamentos" oninput="autoCompletarPresentacion(this)" placeholder="Del catálogo o escribir libre" required class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" name="medicamento[]" list="listaMedicamentos" oninput="autoCompletarPresentacion(this)" placeholder="Del catálogo o escribir libre" required maxlength="120" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div class="col-span-1">
                     <a href="#" onclick="buscarVademecum(this); return false;" title="Consultar en Vademécum / PLM (abre pestaña nueva)" class="w-full py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs flex items-center justify-center shadow">
@@ -226,16 +226,16 @@
                     </a>
                 </div>
                 <div class="col-span-2">
-                    <input type="text" name="presentacion[]" placeholder="Presentación" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                    <input type="text" name="presentacion[]" placeholder="Presentación" maxlength="80" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                 </div>
                 <div class="col-span-2">
-                    <input type="text" name="dosis[]" placeholder="Dosis" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                    <input type="text" name="dosis[]" placeholder="Dosis" maxlength="60" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                 </div>
                 <div class="col-span-2">
-                    <input type="text" name="frecuencia[]" placeholder="Cada" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                    <input type="text" name="frecuencia[]" placeholder="Cada" maxlength="60" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                 </div>
                 <div class="col-span-2 flex items-center gap-1">
-                    <input type="text" name="duracion[]" placeholder="Por" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                    <input type="text" name="duracion[]" placeholder="Por" maxlength="40" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg">
                     <button type="button" onclick="eliminarRenglon(this)" class="text-rose-500 hover:text-rose-700 p-1 text-sm">
                         <i class="fa-solid fa-trash"></i>
                     </button>
@@ -273,7 +273,8 @@
             if (campoPresentacion && !campoPresentacion.value.trim()) {
                 const partes = [opcion.getAttribute('data-presentacion'), opcion.getAttribute('data-concentracion')]
                     .filter(p => p);
-                campoPresentacion.value = partes.join(' ');
+                // La columna presentacion admite 80 caracteres como máximo.
+                campoPresentacion.value = partes.join(' ').slice(0, 80);
             }
         }
 

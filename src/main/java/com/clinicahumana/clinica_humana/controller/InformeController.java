@@ -160,7 +160,11 @@ public class InformeController {
         if (informe.getDestinatario() == null || informe.getDestinatario().trim().isEmpty()) {
             informe.setDestinatario("A QUIEN CORRESPONDA");
         } else {
-            informe.setDestinatario(informe.getDestinatario().trim());
+            String destinatarioLimpio = informe.getDestinatario().trim();
+            if (destinatarioLimpio.length() > 150) {
+                destinatarioLimpio = destinatarioLimpio.substring(0, 150);
+            }
+            informe.setDestinatario(destinatarioLimpio);
         }
 
         // Consulta de referencia: debe pertenecer al paciente del informe
@@ -308,6 +312,9 @@ public class InformeController {
         String asunto = informe.getAsunto() != null ? informe.getAsunto().trim() : "";
         if (!ValidacionesClinicas.textoClinicoValido(asunto)) {
             errores.add("El asunto debe ser una frase real (mínimo 10 caracteres y 2 palabras), sin letras repetidas ni cadenas al azar.");
+        }
+        if (asunto.length() > 200) {
+            errores.add("El asunto no debe exceder 200 caracteres.");
         }
 
         String contenido = informe.getContenido() != null ? informe.getContenido().trim() : "";

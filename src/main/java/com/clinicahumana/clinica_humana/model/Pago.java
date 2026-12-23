@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -32,6 +33,7 @@ public class Pago {
     private Usuario medico;
 
     @NotBlank(message = "El concepto de cobro es obligatorio")
+    @Size(max = 150, message = "El concepto no debe exceder 150 caracteres")
     @Column(name = "concepto", nullable = false, length = 150)
     private String concepto;
 

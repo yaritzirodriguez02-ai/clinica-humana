@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import com.clinicahumana.clinica_humana.validation.TextoCoherente;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -47,6 +48,7 @@ public class ExpedienteOdontopediatrico {
     @Column(name = "procedimientos_realizados", columnDefinition = "TEXT", nullable = false)
     private String procedimientosRealizados;
 
+    @Size(max = 100, message = "Las piezas tratadas no deben exceder 100 caracteres")
     @Column(name = "piezas_tratadas", length = 100)
     private String piezasTratadas;
 

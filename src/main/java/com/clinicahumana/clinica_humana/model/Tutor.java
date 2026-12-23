@@ -38,9 +38,11 @@ public class Tutor {
     @Column(name = "telefono", nullable = false, length = 10)
     private String telefono;
 
+    @Size(max = 100, message = "El correo del tutor no debe exceder 100 caracteres")
     @Column(name = "email", length = 100)
     private String email;
 
+    @Size(max = 255, message = "La dirección no debe exceder 255 caracteres")
     @Column(name = "direccion", length = 255)
     private String direccion;
 
