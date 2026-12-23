@@ -24,6 +24,19 @@
             <span th:text="${mensajeError}"></span>
         </div>
 
+        <!-- Aviso de citas en línea por aceptar (cualquier especialidad) -->
+        <a th:if="${solicitudesEnLinea != null and solicitudesEnLinea > 0}"
+           th:href="@{/citas/en-linea}"
+           class="mb-6 p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-900 rounded shadow-sm flex items-center justify-between gap-3 hover:bg-amber-100 transition">
+            <span class="flex items-center gap-2 text-sm font-semibold">
+                <i class="fa-solid fa-bell text-amber-600"></i>
+                <span th:text="${solicitudesEnLinea + (solicitudesEnLinea == 1 ? ' cita en línea por aceptar' : ' citas en línea por aceptar')}">Citas en línea por aceptar</span>
+            </span>
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-amber-800">
+                Ver citas en línea <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
+
         <!-- Identidad del Panel de Recepción (exclusivo de Odontología) -->
         <div th:if="${usuarioActual != null and usuarioActual.rol == 'RECEPCIONISTA'}"
              class="mb-6 rounded-xl bg-gradient-to-r from-blue-950 via-blue-800 to-sky-700 text-white p-5 shadow-lg border border-sky-300/30">
@@ -38,11 +51,13 @@
                     <i class="fa-solid fa-calendar-plus"></i> Agendar cita
                 </a>
             </div>
-            <p th:if="${solicitudesEnLinea != null and solicitudesEnLinea > 0}"
-               class="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 text-xs font-bold uppercase tracking-wide">
-                <i class="fa-solid fa-globe"></i>
+            <a th:if="${solicitudesEnLinea != null and solicitudesEnLinea > 0}"
+               th:href="@{/citas/en-linea}"
+               class="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 text-xs font-bold uppercase tracking-wide hover:bg-amber-200 transition">
+                <i class="fa-solid fa-bell"></i>
                 <span th:text="${solicitudesEnLinea + (solicitudesEnLinea == 1 ? ' solicitud en línea por aceptar' : ' solicitudes en línea por aceptar')}">Solicitudes en línea por aceptar</span>
-            </p>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
         </div>
 
         <!-- Encabezado adaptable según el rol del usuario conectado -->
@@ -85,11 +100,13 @@
                             <span class="ped-pastilla">Panel de Pediatría</span>
                             <h2 class="text-xl font-extrabold text-slate-900 mt-2">Consultorio Pediátrico</h2>
                             <p class="text-sm text-slate-600">Dra. Pilar Guadalupe Cortés Ríos · Atención de recién nacidos y niños hasta 15 años.</p>
-                            <p th:if="${solicitudesEnLinea != null and solicitudesEnLinea > 0}"
-                               class="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 text-xs font-bold">
-                                <i class="fa-solid fa-globe"></i>
+                            <a th:if="${solicitudesEnLinea != null and solicitudesEnLinea > 0}"
+                               th:href="@{/citas/en-linea}"
+                               class="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 text-xs font-bold hover:bg-amber-200 transition">
+                                <i class="fa-solid fa-bell"></i>
                                 <span th:text="${solicitudesEnLinea + (solicitudesEnLinea == 1 ? ' solicitud en línea por aceptar' : ' solicitudes en línea por aceptar')}">Solicitudes en línea por aceptar</span>
-                            </p>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
                         </div>
                     </div>
                 </div>

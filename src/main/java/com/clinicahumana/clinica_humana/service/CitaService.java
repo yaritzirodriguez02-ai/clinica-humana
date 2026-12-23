@@ -69,6 +69,28 @@ public class CitaService {
 
     // ============ Listados de agenda (próximas citas a partir de hoy) ============
 
+    // ============ Citas que llegaron desde el portal en línea ============
+
+    public List<Cita> listarEnLinea() {
+        return citaRepository.findByOrigenOrderByFechaCreacionDesc("EN_LINEA");
+    }
+
+    /** ¿El usuario puede ver esta cita en línea según su panel? */
+    public static boolean puedeVerEnLinea(com.clinicahumana.clinica_humana.model.Usuario u, Cita c) {
+        if (u == null || c == null) return false;
+        String rol = u.getRol() == null ? "" : u.getRol().toUpperCase();
+        if ("ADMIN".equals(rol)) return true;
+        if ("PEDIATRA".equals(rol)) return "PEDIATRIA".equalsIgnoreCase(c.getEspecialidad());
+        if ("ODONTOLOGIA".equals(rol) || "RECEPCIONISTA".equals(rol)) return "ODONTOLOGIA".equalsIgnoreCase(c.getEspecialidad());
+        return false;
+    }
+
+    /** ¿Está pendiente de aceptar? */
+    public static boolean estaPendienteEnLinea(Cita c) {
+        return c != null && !Boolean.TRUE.equals(c.getAceptada())
+                && !"CANCELADA".equalsIgnoreCase(c.getEstado());
+    }
+
     public List<Cita> listarProximas(LocalDate fechaDesde) {
         return citaRepository.findByFechaGreaterThanEqualOrderByFechaAscHoraAsc(fechaDesde);
     }

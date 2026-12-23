@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citas en Línea</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans pb-12">
+
+    <div th:replace="~{fragments/navbar :: barraNavegacion}"></div>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+
+        <div th:if="${mensajeExito}" class="mb-6 p-4 bg-emerald-100 border-l-4 border-emerald-500 text-emerald-800 rounded shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+            <span th:text="${mensajeExito}"></span>
+        </div>
+        <div th:if="${mensajeError}" class="mb-6 p-4 bg-rose-100 border-l-4 border-rose-500 text-rose-800 rounded shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <!-- Encabezado -->
+        <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-700 text-white rounded-xl p-6 shadow-lg mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-[.2em] text-indigo-200">Notificaciones</p>
+                <h1 class="text-2xl font-extrabold mt-1"><i class="fa-solid fa-bell mr-2"></i>Citas en línea</h1>
+                <p class="text-sm text-indigo-100 mt-1 max-w-2xl">
+                    Citas solicitadas desde el portal público y el portal del tutor. Se muestran las de tu panel
+                    y quedan pendientes hasta que la especialista, recepción de Odontología o el administrador las acepten.
+                </p>
+            </div>
+            <a th:href="@{/citas}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/95 text-indigo-900 text-xs font-bold uppercase tracking-wide hover:bg-white transition">
+                <i class="fa-solid fa-calendar-days"></i> Ir a la agenda
+            </a>
+        </div>
+
+        <!-- Pendientes de aceptar -->
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-hourglass-half text-amber-500"></i> Por aceptar
+            <span th:if="${!#lists.isEmpty(pendientes)}"
+                  th:text="${#lists.size(pendientes)}"
+                  class="text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 rounded-full px-2 py-0.5">1</span>
+        </h2>
+
+        <div th:if="${#lists.isEmpty(pendientes)}"
+             class="bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center text-slate-400 mb-8">
+            <i class="fa-solid fa-bell-slash text-3xl mb-2 block"></i>
+            No hay citas en línea por aceptar.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(pendientes)}" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div th:each="c : ${pendientes}" class="bg-white rounded-xl border border-amber-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-900">
+                        <i class="fa-solid fa-globe"></i> Solicitud en línea
+                    </span>
+                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full"
+                          th:classappend="${c.especialidad == 'PEDIATRIA'} ? 'bg-amber-200 text-amber-900' : 'bg-blue-100 text-blue-800'"
+                          th:text="${c.especialidad == 'PEDIATRIA'} ? 'Pediatría' : 'Odontología'">Pediatría</span>
+                </div>
+                <div class="p-4 space-y-2 text-sm">
+                    <div>
+                        <p class="font-bold text-slate-900" th:text="${c.paciente.nombre + ' ' + c.paciente.apellidos}">Paciente</p>
+                        <p class="text-xs text-slate-500 font-mono" th:text="'CURP: ' + ${c.paciente.curp}">CURP</p>
+                    </div>
+                    <div th:if="${c.paciente.tutor != null}" class="text-xs text-slate-600">
+                        <p><i class="fa-solid fa-user mr-1 text-slate-400"></i>
+                            <span th:text="${c.paciente.tutor.nombre + ' ' + c.paciente.tutor.apellidos}">Tutor</span>
+                            <span th:if="${c.paciente.tutor.telefono != null}"
+                                  th:text="' · Tel. ' + ${c.paciente.tutor.telefono}"> · Tel.</span>
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700 pt-1">
+                        <span class="font-bold text-blue-700">
+                            <i class="fa-solid fa-calendar-day mr-1"></i>
+                            <span th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy') + ' · ' + #temporals.format(c.hora, 'HH:mm')}">01/01/2026 · 10:00</span>
+                        </span>
+                        <span th:if="${c.fechaCreacion != null}" class="text-slate-500">
+                            <i class="fa-solid fa-clock mr-1"></i> Recibida:
+                            <span th:text="${#temporals.format(c.fechaCreacion, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
+                        <span class="font-semibold">Motivo:</span> <span th:text="${c.motivo}">Motivo de la cita</span>
+                    </p>
+                    <div class="pt-2 flex items-center justify-end">
+                        <form th:if="${usuarioActual != null and (usuarioActual.rol == 'ADMIN' or (usuarioActual.rol == 'RECEPCIONISTA' and c.especialidad == 'ODONTOLOGIA') or (c.medico != null and c.medico.idUsuario != null and c.medico.idUsuario == usuarioActual.idUsuario))}"
+                              th:action="@{/citas/aceptar}" method="post" class="inline"
+                              onsubmit="return confirm('¿Aceptar esta cita solicitada en línea y confirmarla en la agenda?');">
+                            <input type="hidden" name="idCita" th:value="${c.idCita}">
+                            <button type="submit"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wide transition">
+                                <i class="fa-solid fa-circle-check"></i> Aceptar cita
+                            </button>
+                        </form>
+                        <span th:unless="${usuarioActual != null and (usuarioActual.rol == 'ADMIN' or (usuarioActual.rol == 'RECEPCIONISTA' and c.especialidad == 'ODONTOLOGIA') or (c.medico != null and c.medico.idUsuario != null and c.medico.idUsuario == usuarioActual.idUsuario))}"
+                              class="text-[11px] text-slate-500 italic">
+                            Solo la especialista asignada o el administrador pueden aceptarla.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de citas en línea ya atendidas/aceptadas -->
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Historial de citas en línea
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-4 font-semibold">Paciente</th>
+                            <th class="py-3 px-4 font-semibold">Especialidad</th>
+                            <th class="py-3 px-4 font-semibold">Fecha y hora</th>
+                            <th class="py-3 px-4 font-semibold">Motivo</th>
+                            <th class="py-3 px-4 font-semibold">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-sm">
+                        <tr th:if="${#lists.isEmpty(historial)}">
+                            <td colspan="5" class="py-8 text-center text-slate-400">
+                                <i class="fa-solid fa-inbox text-3xl mb-2 block"></i>
+                                Todavía no hay citas en línea en el historial.
+                            </td>
+                        </tr>
+                        <tr th:each="c : ${historial}" class="hover:bg-slate-50 transition">
+                            <td class="py-3 px-4">
+                                <div class="font-medium text-slate-900" th:text="${c.paciente.nombre + ' ' + c.paciente.apellidos}">Paciente</div>
+                                <span class="text-xs text-slate-400 font-mono" th:text="'CURP: ' + ${c.paciente.curp}">CURP</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded-full"
+                                      th:classappend="${c.especialidad == 'PEDIATRIA'} ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'"
+                                      th:text="${c.especialidad}">PEDIATRIA</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="font-semibold text-slate-900" th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy')}">01/01/2026</div>
+                                <span class="text-xs font-mono font-bold text-blue-700" th:text="${#temporals.format(c.hora, 'HH:mm')}">10:00</span>
+                            </td>
+                            <td class="py-3 px-4 text-slate-600 max-w-xs truncate" th:text="${c.motivo}" th:title="${c.motivo}">Motivo</td>
+                            <td class="py-3 px-4">
+                                <span class="px-2 py-0.5 text-xs font-bold uppercase tracking-wide rounded"
+                                      th:classappend="${c.estado == 'PROGRAMADA'} ? 'bg-blue-100 text-blue-800' :
+                                                     (${c.estado == 'EN_CONSULTA'} ? 'bg-purple-100 text-purple-800' :
+                                                     (${c.estado == 'COMPLETADA'} ? 'bg-emerald-100 text-emerald-800' :
+                                                     (${c.estado == 'NO_ASISTIO'} ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')))"
+                                      th:text="${c.estado}">PROGRAMADA</span>
+                                <div th:if="${c.aceptada}" class="mt-1 text-[10px] font-bold uppercase text-emerald-700">
+                                    <i class="fa-solid fa-circle-check"></i> Aceptada
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -44,4 +44,7 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByPacienteIdPacienteAndEspecialidadIn(Long idPaciente, java.util.List<String> especialidades);
 
     boolean existsByPacienteIdPacienteAndEspecialidadIn(Long idPaciente, java.util.List<String> especialidades);
+
+    // Citas que llegaron desde el portal en línea, de la más reciente a la más antigua
+    List<Cita> findByOrigenOrderByFechaCreacionDesc(String origen);
 }

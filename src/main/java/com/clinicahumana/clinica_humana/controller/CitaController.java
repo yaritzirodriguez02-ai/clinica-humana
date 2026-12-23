@@ -89,14 +89,34 @@ public class CitaController {
         model.addAttribute("vistaFutura", fecha == null);
         model.addAttribute("esAdmin", "ADMIN".equals(rol));
 
-        // Recepción atiende las solicitudes de Odontología y la pediatra las de su propia agenda
-        if ("RECEPCIONISTA".equals(rol) || "PEDIATRA".equals(rol)) {
-            long solicitudesEnLinea = lista.stream()
-                    .filter(c -> "EN_LINEA".equals(c.getOrigen()) && !Boolean.TRUE.equals(c.getAceptada()))
-                    .count();
-            model.addAttribute("solicitudesEnLinea", solicitudesEnLinea);
-        }
+        // Citas en línea pendientes visibles para el panel del usuario
+        long solicitudesEnLinea = citaService.listarEnLinea().stream()
+                .filter(c -> CitaService.puedeVerEnLinea(usuarioConectado, c))
+                .filter(CitaService::estaPendienteEnLinea)
+                .count();
+        model.addAttribute("solicitudesEnLinea", solicitudesEnLinea);
         return "citas/agenda";
+    }
+
+    // Apartado de citas que llegaron en línea (portal público y portal del tutor),
+    // para cualquier especialidad, según el panel del usuario
+    @GetMapping("/en-linea")
+    public String citasEnLinea(Principal principal, Model model) {
+        Usuario usuarioConectado = principal != null
+                ? usuarioService.buscarPorUsername(principal.getName()).orElse(null) : null;
+        List<Cita> visibles = citaService.listarEnLinea().stream()
+                .filter(c -> CitaService.puedeVerEnLinea(usuarioConectado, c))
+                .toList();
+        List<Cita> pendientes = visibles.stream()
+                .filter(CitaService::estaPendienteEnLinea)
+                .toList();
+        List<Cita> historial = visibles.stream()
+                .filter(c -> !CitaService.estaPendienteEnLinea(c))
+                .toList();
+        model.addAttribute("pendientes", pendientes);
+        model.addAttribute("historial", historial);
+        model.addAttribute("usuarioActual", usuarioConectado);
+        return "citas/en-linea";
     }
 
     // Formulario para agendar nueva cita con restricciones por rol
