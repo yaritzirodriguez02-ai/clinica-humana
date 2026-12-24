@@ -127,13 +127,36 @@ public class PagoController {
         return "pagos/caja";
     }
 
+    // ¿El usuario puede cobrar citas de esta especialidad?
+    private boolean puedeCobrarEspecialidad(Usuario usuario, Cita cita) {
+        if (usuario == null || cita == null) return false;
+        String rol = usuario.getRol() == null ? "" : usuario.getRol().trim().toUpperCase();
+        String esp = cita.getEspecialidad() == null ? "" : cita.getEspecialidad().trim().toUpperCase();
+        if ("ADMIN".equals(rol)) return true;
+        if ("PEDIATRA".equals(rol)) return "PEDIATRIA".equals(esp);
+        if ("ODONTOLOGIA".equals(rol) || "RECEPCIONISTA".equals(rol)) return "ODONTOLOGIA".equals(esp);
+        return false;
+    }
+
     // Formulario para cobrar una cita completada específica
     @GetMapping("/cobrar/{idCita}")
-    public String formularioCobro(@PathVariable("idCita") Long idCita, Model model, RedirectAttributes redirectAttributes) {
+    public String formularioCobro(@PathVariable("idCita") Long idCita, Principal principal, Model model, RedirectAttributes redirectAttributes) {
         Cita cita = citaService.buscarPorId(idCita).orElse(null);
 
         if (cita == null) {
             redirectAttributes.addFlashAttribute("mensajeError", "La cita solicitada no existe.");
+            return "redirect:/pagos";
+        }
+
+        Usuario usuarioActual = principal != null
+                ? usuarioService.buscarPorUsername(principal.getName()).orElse(null) : null;
+        if (!puedeCobrarEspecialidad(usuarioActual, cita)) {
+            redirectAttributes.addFlashAttribute("mensajeError", "No puede cobrar citas de esta especialidad.");
+            return "redirect:/pagos";
+        }
+
+        if (!"COMPLETADA".equalsIgnoreCase(cita.getEstado())) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Solo se pueden cobrar citas con estado COMPLETADA.");
             return "redirect:/pagos";
         }
 
@@ -162,6 +185,7 @@ public class PagoController {
     @PostMapping("/guardar")
     public String procesarPago(@ModelAttribute("pago") Pago pago,
                                BindingResult result,
+                               Principal principal,
                                RedirectAttributes redirectAttributes) {
 
         // Si la cita o su ID no vienen en el formulario
@@ -175,6 +199,23 @@ public class PagoController {
 
         if (citaExistente == null) {
             redirectAttributes.addFlashAttribute("mensajeError", "La cita asociada no existe.");
+            return "redirect:/pagos";
+        }
+
+        Usuario usuarioActual = principal != null
+                ? usuarioService.buscarPorUsername(principal.getName()).orElse(null) : null;
+        if (!puedeCobrarEspecialidad(usuarioActual, citaExistente)) {
+            redirectAttributes.addFlashAttribute("mensajeError", "No puede cobrar citas de esta especialidad.");
+            return "redirect:/pagos";
+        }
+
+        if (!"COMPLETADA".equalsIgnoreCase(citaExistente.getEstado())) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Solo se pueden cobrar citas con estado COMPLETADA.");
+            return "redirect:/pagos";
+        }
+
+        if (pagoRepository.findByCitaIdCita(idCita).isPresent()) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Esta cita ya fue cobrada previamente.");
             return "redirect:/pagos";
         }
 

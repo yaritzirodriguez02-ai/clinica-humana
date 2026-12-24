@@ -238,9 +238,19 @@ public class CitaService {
     public void cancelarCita(Long idCita, String motivoCancelacion) {
         Cita cita = citaRepository.findById(idCita)
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con ID: " + idCita));
+
+        String estado = cita.getEstado() == null ? "" : cita.getEstado().trim().toUpperCase();
+        if ("COMPLETADA".equals(estado) || "CANCELADA".equals(estado) || "NO_ASISTIO".equals(estado)) {
+            throw new IllegalStateException("No se puede cancelar una cita con estado " + estado + ".");
+        }
+
+        String motivoLimpio = motivoCancelacion == null ? "" : motivoCancelacion.trim();
+        if (motivoLimpio.length() < 5) {
+            throw new IllegalArgumentException("El motivo de cancelación es obligatorio y debe tener al menos 5 caracteres.");
+        }
+
         cita.setEstado("CANCELADA");
-        cita.setMotivoCancelacion(motivoCancelacion == null ? null
-                : (motivoCancelacion.length() > 255 ? motivoCancelacion.substring(0, 255) : motivoCancelacion));
+        cita.setMotivoCancelacion(motivoLimpio.length() > 255 ? motivoLimpio.substring(0, 255) : motivoLimpio);
         citaRepository.save(cita);
     }
 
